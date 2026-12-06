@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import { pilares, url } from '../../lib/util';
+---
+<Base titulo="Pilares editoriales" descripcion="Los cinco pilares editoriales de Dentro de las Emergencias: sistema, dispositivos, comunicaciones, cultura profesional y análisis de casos.">
+  <header class="cabecera-pagina">
+    <div class="contenedor">
+      <p class="antetitulo">Cómo se organiza el contenido</p>
+      <h1 class="titular titular--h1">Cinco <span class="clave">pilares</span> <br />editoriales</h1>
+      <p class="bajada">Cada artículo pertenece a uno de estos pilares. Así el proyecto mantiene una línea clara: explicar cómo funciona realmente el sistema de emergencias.</p>
+    </div>
+  </header>
+  <section class="seccion" aria-label="Pilares" style="padding-top:clamp(2rem,5vw,3rem)">
+    <div class="contenedor">
+      <ol class="pilares">
+        {pilares.map((p) => (
+          <li class="pilar">
+            <a href={url(`/pilares/${p.id}/`)}>
+              <span class="pilar__num" aria-hidden="true">{p.numero}</span>
+              <span class="pilar__nombre">{p.nombre}</span>
+              <p class="pilar__desc">{p.resumen}</p>
+              <span class="pilar__flecha" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</Base>

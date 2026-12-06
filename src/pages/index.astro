@@ -1,0 +1,89 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import FotoPendiente from '../components/FotoPendiente.astro';
+import Tarjeta from '../components/Tarjeta.astro';
+import BandaRedes from '../components/BandaRedes.astro';
+import inicio from '../data/inicio.json';
+import { getArticulos, pilares, url, foto } from '../lib/util';
+
+const ultimos = (await getArticulos()).slice(0, 3);
+const p = inicio.portada;
+const fotoPortada = foto(p.foto);
+---
+<Base>
+  <section class="portada" aria-labelledby="titular-portada">
+    <div class="portada__foto">
+      {fotoPortada
+        ? <Image class="foto" src={fotoPortada} alt={p.alt} widths={[768, 1280, 1920]} sizes="100vw" loading="eager" fetchpriority="high" />
+        : <FotoPendiente etiqueta="Fotografía de portada pendiente" />}
+    </div>
+    <div class="contenedor portada__contenido">
+      <p class="antetitulo entra">{p.antetitulo}</p>
+      <h1 class="titular titular--hero entra entra--2" id="titular-portada">
+        {p.titular.map((linea) => <Fragment>{linea} <br /></Fragment>)}<span class="clave">{p.clave}</span>
+      </h1>
+      <p class="bajada entra entra--3">{p.bajada}</p>
+      <div class="portada__acciones entra entra--3">
+        <a class="boton" href={url('/articulos/')}>Leer los artículos <span class="flecha" aria-hidden="true">→</span></a>
+        <a class="boton boton--secundario" href={url('/proyecto/')}>Qué es DDE</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion" aria-labelledby="t-ultimos">
+    <div class="contenedor">
+      <div class="seccion__cabeza">
+        <div>
+          <span class="divisor" aria-hidden="true"></span>
+          <h2 class="titular titular--h2" id="t-ultimos">{inicio.ultimos.titulo} <span class="clave">{inicio.ultimos.clave}</span></h2>
+        </div>
+        <a class="enlace-flecha" href={url('/articulos/')}>Ver todos <span class="flecha" aria-hidden="true">→</span></a>
+      </div>
+      {ultimos.length
+        ? <ul class="rejilla rejilla--3">{ultimos.map((a) => <li><Tarjeta articulo={a} /></li>)}</ul>
+        : <div class="vacio"><p>{inicio.ultimos.vacio}</p></div>}
+    </div>
+  </section>
+
+  <section class="seccion seccion--gris" id="pilares" aria-labelledby="t-pilares">
+    <div class="contenedor">
+      <div class="seccion__cabeza">
+        <div>
+          <span class="divisor" aria-hidden="true"></span>
+          <h2 class="titular titular--h2" id="t-pilares">{inicio.pilares.titulo} <span class="clave">{inicio.pilares.clave}</span> <br />{inicio.pilares.titulo2}</h2>
+        </div>
+      </div>
+      <ol class="pilares">
+        {pilares.map((pl) => (
+          <li class="pilar">
+            <a href={url(`/pilares/${pl.id}/`)}>
+              <span class="pilar__num" aria-hidden="true">{pl.numero}</span>
+              <span class="pilar__nombre">{pl.nombre}</span>
+              <p class="pilar__desc">{pl.resumen}</p>
+              <span class="pilar__flecha" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="seccion" id="proyecto" aria-labelledby="t-proyecto">
+    <div class="contenedor proyecto">
+      <div>
+        <span class="divisor" aria-hidden="true"></span>
+        <h2 class="titular titular--h2" id="t-proyecto">{inicio.proyecto.titulo} <span class="clave">{inicio.proyecto.clave}</span> {inicio.proyecto.titulo2}</h2>
+      </div>
+      <div class="proyecto__texto">
+        {inicio.proyecto.parrafos.map((t) => <p set:html={t} />)}
+        <ul class="proyecto__lista">
+          {inicio.proyecto.noEs.map((t) => <li>{t}</li>)}
+        </ul>
+        <p style="margin-top:2rem"><a class="enlace-flecha" href={url('/proyecto/')}>Conocer el proyecto <span class="flecha" aria-hidden="true">→</span></a></p>
+      </div>
+    </div>
+  </section>
+
+  <BandaRedes />
+</Base>

@@ -1,0 +1,62 @@
+---
+import { url } from '../lib/util';
+
+const ruta = Astro.url.pathname;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const enlaces = [
+  { texto: 'Inicio', href: '/' },
+  { texto: 'Artículos', href: '/articulos/' },
+  { texto: 'Pilares', href: '/pilares/' },
+  { texto: 'Qué es DDE', href: '/proyecto/' },
+  { texto: 'Autor', href: '/autor/' },
+];
+const actual = (href: string) => {
+  const completo = `${base}${href}`;
+  return href === '/' ? ruta === completo || ruta === `${base}/` : ruta.startsWith(completo);
+};
+---
+<header class="cabecera">
+  <div class="contenedor cabecera__fila">
+    <a class="marca" href={url('/')} aria-label="Dentro de las Emergencias, ir al inicio">
+      <img
+        src={url('/logo/DDE_logo_360.png')}
+        srcset={`${url('/logo/DDE_logo_360.png')} 2x, ${url('/logo/DDE_logo_540.png')} 3x`}
+        width="180" height="56" alt="Dentro de las Emergencias" fetchpriority="high"
+      />
+    </a>
+    <button class="menu-boton" type="button" aria-expanded="false" aria-controls="nav-principal">
+      <span>Menú</span>
+      <span class="menu-boton__icono" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
+    <nav class="nav" id="nav-principal" aria-label="Principal">
+      <ul>
+        {enlaces.map((e) => (
+          <li><a href={url(e.href)} aria-current={actual(e.href) ? 'page' : undefined}>{e.texto}</a></li>
+        ))}
+        <li><a class="boton boton--acento" href={url('/#newsletter')}>Newsletter</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  // Menú móvil: abrir/cerrar, cerrar con Escape y al pasar a escritorio.
+  const boton = document.querySelector<HTMLButtonElement>('.menu-boton');
+  const nav = document.getElementById('nav-principal');
+  if (boton && nav) {
+    const cerrar = (devolverFoco: boolean) => {
+      boton.setAttribute('aria-expanded', 'false');
+      nav.classList.remove('abierta');
+      if (devolverFoco) boton.focus();
+    };
+    boton.addEventListener('click', () => {
+      const abierto = boton.getAttribute('aria-expanded') === 'true';
+      boton.setAttribute('aria-expanded', String(!abierto));
+      nav.classList.toggle('abierta', !abierto);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && boton.getAttribute('aria-expanded') === 'true') cerrar(true);
+    });
+    matchMedia('(min-width: 960px)').addEventListener('change', () => cerrar(false));
+  }
+</script>

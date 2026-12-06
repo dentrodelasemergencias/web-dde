@@ -1,0 +1,52 @@
+[
+  {
+    "id": "sistema",
+    "numero": "01",
+    "nombre": "Explicación del sistema",
+    "corto": "Sistema",
+    "resumen": "Cómo se estructura el ámbito de las emergencias: quién integra el sistema, qué papel tiene cada recurso y cómo se articula la respuesta.",
+    "descripcion": "Contenido orientado a explicar cómo se estructura el ámbito de las emergencias.",
+    "temas": ["Qué son los servicios de emergencias", "Quién integra el sistema", "Qué papel tiene cada recurso", "Diferencias entre servicios y funciones", "Qué es protección civil en sentido amplio", "Cómo se articula la respuesta de emergencias"],
+    "objetivo": "Dar contexto y base al público general y profesional."
+  },
+  {
+    "id": "dispositivos",
+    "numero": "02",
+    "nombre": "Dispositivos, operativa y organización",
+    "corto": "Dispositivos",
+    "resumen": "Despliegues, planificación, dimensionamiento y funcionamiento operativo: qué hay detrás del dispositivo y cómo se construye una respuesta eficaz.",
+    "descripcion": "Contenido centrado en despliegues, planificación, dimensionamiento y funcionamiento operativo.",
+    "temas": ["Dispositivo sanitario en Semana Santa", "Cobertura de eventos multitudinarios", "Dimensionamiento de medios", "Estructura de mando y control", "Coordinación entre recursos", "Comunicaciones operativas", "Despliegue territorial"],
+    "objetivo": "Mostrar qué hay detrás del dispositivo y cómo se construye una respuesta eficaz."
+  },
+  {
+    "id": "comunicaciones",
+    "numero": "03",
+    "nombre": "Comunicaciones y tecnología aplicada",
+    "corto": "Comunicaciones",
+    "resumen": "La dimensión técnica de los servicios: DMR y TETRA, centros de coordinación, geolocalización de recursos y digitalización operativa.",
+    "descripcion": "Contenido vinculado a la dimensión técnica y tecnológica de los servicios de emergencias.",
+    "temas": ["DMR y TETRA", "Centros de coordinación", "Sistemas redundantes de comunicación", "Geolocalización y seguimiento de recursos", "Integración de datos", "Digitalización operativa", "Tecnología aplicada a la respuesta"],
+    "objetivo": "Diferenciar la marca con un enfoque más técnico y actual."
+  },
+  {
+    "id": "cultura-profesional",
+    "numero": "04",
+    "nombre": "Cultura profesional y comprensión del sector",
+    "corto": "Cultura profesional",
+    "resumen": "Desmontar simplificaciones: por qué no todo es intervención visible, la importancia de la coordinación y el valor de la planificación previa.",
+    "descripcion": "Contenido orientado a desmontar simplificaciones y aportar una visión más madura del ámbito.",
+    "temas": ["Qué suele entenderse mal sobre las emergencias", "Por qué no todo es intervención visible", "La importancia de la coordinación", "El valor de la planificación previa", "La dimensión organizativa del servicio", "Cómo leer el sector con más criterio"],
+    "objetivo": "Construir una comunidad que entienda mejor el sistema y lo valore con más profundidad."
+  },
+  {
+    "id": "analisis",
+    "numero": "05",
+    "nombre": "Análisis aplicado y casos concretos",
+    "corto": "Análisis",
+    "resumen": "Situaciones, eventos y dispositivos reales explicados con enfoque técnico: lectura operativa de un despliegue y claves para valorar su dimensionamiento.",
+    "descripcion": "Contenido basado en situaciones, eventos, modelos o ejemplos reales explicados con enfoque técnico.",
+    "temas": ["Análisis de un dispositivo real", "Lectura operativa de un despliegue", "Cómo se organizan ciertos recursos en un evento", "Errores habituales en la percepción de un servicio", "Claves para valorar si un dispositivo está bien dimensionado"],
+    "objetivo": "Aportar contenido de alto valor y reforzar autoridad editorial."
+  }
+]

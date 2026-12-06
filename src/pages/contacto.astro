@@ -1,0 +1,32 @@
+---
+// Contacto sin formulario: GitHub Pages no ejecuta código de servidor.
+// Para cambiar los datos, edita src/data/sitio.json.
+import Base from '../layouts/Base.astro';
+import Pendiente from '../components/Pendiente.astro';
+import sitio from '../data/sitio.json';
+
+const r = sitio.redes;
+---
+<Base titulo="Contacto" descripcion="Cómo contactar con Dentro de las Emergencias.">
+  <header class="cabecera-pagina">
+    <div class="contenedor">
+      <p class="antetitulo">Contacto</p>
+      <h1 class="titular titular--h1">Contacto con el <span class="clave">proyecto</span></h1>
+      <p class="bajada">Puedes escribir por correo o a través de las redes del proyecto.</p>
+    </div>
+  </header>
+  <div class="contenedor pagina">
+    <ul class="contacto-lista">
+      <li>
+        <span>Correo</span>
+        {sitio.contacto.correo ? <a href={`mailto:${sitio.contacto.correo}`}>{sitio.contacto.correo}</a> : <Pendiente texto="correo de contacto" />}
+      </li>
+      <li><span>LinkedIn</span><a href={r.linkedin} rel="noopener">Marcos Santiago Ramos ↗</a></li>
+      <li><span>Instagram</span><a href={r.instagram} rel="noopener">@DentroDeLasEmergencias ↗</a></li>
+      <li>
+        <span>Newsletter</span>
+        {r.newsletter ? <a href={r.newsletter} rel="noopener">Newsletter en LinkedIn ↗</a> : <Pendiente texto="URL de la newsletter" />}
+      </li>
+    </ul>
+  </div>
+</Base>

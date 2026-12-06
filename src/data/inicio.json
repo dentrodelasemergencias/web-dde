@@ -1,0 +1,40 @@
+{
+  "portada": {
+    "antetitulo": "Divulgación especializada en emergencias",
+    "titular": ["Más allá", "de lo"],
+    "clave": "visible",
+    "bajada": "Cómo se organizan, coordinan y funcionan realmente los servicios de emergencias: dispositivos, comunicaciones, planificación y tecnología.",
+    "foto": "",
+    "alt": ""
+  },
+  "ultimos": {
+    "titulo": "Últimos",
+    "clave": "artículos",
+    "vacio": "Los primeros artículos se publicarán aquí."
+  },
+  "pilares": {
+    "titulo": "Cinco",
+    "clave": "pilares",
+    "titulo2": "editoriales"
+  },
+  "proyecto": {
+    "titulo": "Lo que hay",
+    "clave": "detrás",
+    "titulo2": "de la intervención",
+    "parrafos": [
+      "<strong>Dentro de las Emergencias</strong> es un proyecto independiente de divulgación que explica el mundo de las emergencias con un enfoque técnico, profesional y accesible.",
+      "No se queda en la intervención visible: mira lo que la hace posible. Organización, medios, procedimientos, coordinación y estructura.",
+      "Se dirige a profesionales del sector —TES, sanitarios, bomberos, protección civil, coordinación y seguridad— y a cualquier persona interesada en entender cómo funcionan realmente los servicios de emergencias."
+    ],
+    "noEs": [
+      "No es un medio de actualidad rápida.",
+      "No es una galería de fotos de vehículos.",
+      "No es una cuenta de frases motivacionales."
+    ]
+  },
+  "banda": {
+    "titulo": "Sigue el proyecto",
+    "titulo2": "en LinkedIn",
+    "texto": "Si te interesa este enfoque, en LinkedIn se publican los contenidos del proyecto con un desarrollo más técnico."
+  }
+}

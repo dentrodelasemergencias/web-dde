@@ -1,0 +1,26 @@
+---
+// Tarjeta de artículo: miniatura 16:9, etiqueta de pilar, titular, bajada y fecha.
+import { Image } from 'astro:assets';
+import FotoPendiente from './FotoPendiente.astro';
+import Pendiente from './Pendiente.astro';
+import { url, getPilar, fechaLarga, type Articulo } from '../lib/util';
+
+interface Props { articulo: Articulo; nivel?: 2 | 3; bajada?: boolean }
+const { articulo, nivel = 3, bajada = true } = Astro.props;
+const d = articulo.data;
+const pilar = getPilar(d.pilar);
+const H = `h${nivel}` as 'h2' | 'h3';
+---
+<article class="tarjeta">
+  <div class="marco-16x9">
+    {d.imagen
+      ? <Image class="foto" src={d.imagen} alt={d.alt ?? ''} widths={[480, 800, 1200]} sizes="(min-width: 1080px) 380px, (min-width: 720px) 45vw, 100vw" loading="lazy" />
+      : <FotoPendiente etiqueta="Imagen del artículo pendiente" />}
+  </div>
+  <span class="etiqueta">{pilar.nombre}{d.borrador && <span class="borrador">Borrador</span>}</span>
+  <H class="tarjeta__titulo"><a href={url(`/articulos/${articulo.id}/`)}>{d.titulo}</a></H>
+  {bajada && <p class="tarjeta__bajada">{d.bajada}</p>}
+  <p class="meta">
+    {d.fecha ? <time datetime={d.fecha.toISOString()}>{fechaLarga(d.fecha)}</time> : <Pendiente texto="fecha" />}
+  </p>
+</article>

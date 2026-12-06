@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/util';
+---
+<Base titulo="Página no encontrada" descripcion="La página que buscas no existe o ha cambiado de dirección." noindex>
+  <section class="contenedor error">
+    <span class="error__codigo" aria-hidden="true">404</span>
+    <h1 class="titular titular--h1">Página no <span class="clave">encontrada</span></h1>
+    <p class="bajada">La dirección que buscas no existe o ha cambiado. Puedes volver al inicio o revisar el archivo de artículos.</p>
+    <div class="portada__acciones">
+      <a class="boton" href={url('/')}>Ir al inicio <span class="flecha" aria-hidden="true">→</span></a>
+      <a class="boton boton--secundario" href={url('/articulos/')}>Ver artículos</a>
+    </div>
+  </section>
+</Base>

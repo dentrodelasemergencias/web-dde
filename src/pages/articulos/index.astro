@@ -1,0 +1,63 @@
+---
+import Base from '../../layouts/Base.astro';
+import Tarjeta from '../../components/Tarjeta.astro';
+import { getArticulos, pilares } from '../../lib/util';
+
+const articulos = await getArticulos();
+---
+<Base titulo="Artículos" descripcion="Archivo de artículos de Dentro de las Emergencias, ordenados por pilar editorial.">
+  <header class="cabecera-pagina">
+    <div class="contenedor">
+      <p class="antetitulo">Archivo</p>
+      <h1 class="titular titular--h1">Todos los <span class="clave">contenidos</span></h1>
+      <p class="bajada">Artículos de divulgación ordenados por pilar editorial: del funcionamiento general del sistema al análisis de dispositivos reales.</p>
+      <div role="group" aria-label="Filtrar por pilar">
+        <ul class="filtros">
+          <li><button class="filtro" type="button" data-filtro="todos" aria-pressed="true">Todos</button></li>
+          {pilares.map((p) => (
+            <li><button class="filtro" type="button" data-filtro={p.id} aria-pressed="false">{p.numero} · {p.corto}</button></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <section class="seccion" aria-label="Listado de artículos" style="padding-top:clamp(2rem,5vw,3rem)">
+    <div class="contenedor">
+      <p class="archivo-estado" id="archivo-estado" role="status" aria-live="polite">
+        {articulos.length === 1 ? '1 artículo' : `${articulos.length} artículos`}
+      </p>
+      {articulos.length > 0 && (
+        <ul class="rejilla rejilla--3">
+          {articulos.map((a) => <li data-pilar={a.data.pilar}><Tarjeta articulo={a} nivel={2} /></li>)}
+        </ul>
+      )}
+      <div class="vacio" id="archivo-vacio" hidden={articulos.length > 0}>
+        <p>Todavía no hay artículos publicados en este pilar.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Filtro por pilar. Sin JavaScript se ven todos los artículos.
+  const filtros = document.querySelectorAll<HTMLButtonElement>('.filtro');
+  const items = document.querySelectorAll<HTMLElement>('[data-pilar]');
+  const estado = document.getElementById('archivo-estado');
+  const vacio = document.getElementById('archivo-vacio');
+  const aplicar = (pilar: string) => {
+    let n = 0;
+    items.forEach((it) => {
+      const ver = pilar === 'todos' || it.dataset.pilar === pilar;
+      it.hidden = !ver;
+      if (ver) n++;
+    });
+    filtros.forEach((f) => f.setAttribute('aria-pressed', String(f.dataset.filtro === pilar)));
+    if (estado) estado.textContent = n === 1 ? '1 artículo' : `${n} artículos`;
+    if (vacio) vacio.hidden = n !== 0;
+  };
+  filtros.forEach((f) => f.addEventListener('click', () => aplicar(f.dataset.filtro ?? 'todos')));
+  // Permite enlazar a un filtro: /articulos/?pilar=dispositivos
+  const inicial = new URLSearchParams(location.search).get('pilar');
+  if (inicial && [...filtros].some((f) => f.dataset.filtro === inicial)) aplicar(inicial);
+</script>

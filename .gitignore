@@ -1,0 +1,25 @@
+# Dependencias y resultados de compilación
+node_modules/
+dist/
+.test-dist/
+.astro/
+
+# Comprobaciones
+test-results/
+playwright-report/
+capturas/
+
+# Material privado: el manual de marca NO se publica
+docs/
+*.pdf
+
+# Prototipo de dirección visual (solo referencia local)
+prototipo/
+
+# Sistema
+.DS_Store
+Thumbs.db
+.env
+.env.*
+.claude/settings.local.json
+.claude/

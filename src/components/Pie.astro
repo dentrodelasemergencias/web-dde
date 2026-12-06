@@ -1,0 +1,56 @@
+---
+import sitio from '../data/sitio.json';
+import { url } from '../lib/util';
+import Pendiente from './Pendiente.astro';
+
+const redes = [
+  { texto: 'Instagram', href: sitio.redes.instagram },
+  { texto: 'LinkedIn', href: sitio.redes.linkedin },
+  { texto: 'Newsletter', href: sitio.redes.newsletter },
+  { texto: 'X', href: sitio.redes.x },
+  { texto: 'Facebook', href: sitio.redes.facebook },
+].filter((r) => r.href);
+---
+<footer class="pie">
+  <div class="contenedor">
+    <div class="pie__rejilla">
+      <div>
+        <img src={url('/logo/DDE_logo_360.png')} srcset={`${url('/logo/DDE_logo_540.png')} 2x`} width="200" height="62" alt="Dentro de las Emergencias" />
+        <p class="pie__lema">{sitio.lema}</p>
+      </div>
+      <nav aria-labelledby="pie-web">
+        <h2 id="pie-web">Web</h2>
+        <ul>
+          <li><a href={url('/articulos/')}>Artículos</a></li>
+          <li><a href={url('/pilares/')}>Pilares</a></li>
+          <li><a href={url('/proyecto/')}>Qué es DDE</a></li>
+          <li><a href={url('/autor/')}>Autor</a></li>
+          <li><a href={url('/contacto/')}>Contacto</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="pie-redes">
+        <h2 id="pie-redes">Redes</h2>
+        <ul>
+          {redes.map((r) => <li><a href={r.href} rel="noopener">{r.texto}</a></li>)}
+          <li><a href={url('/rss.xml')}>RSS</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h2>Contacto</h2>
+        <p style="margin:0">
+          {sitio.contacto.correo
+            ? <a href={`mailto:${sitio.contacto.correo}`}>{sitio.contacto.correo}</a>
+            : <Pendiente texto="correo de contacto" />}
+        </p>
+      </div>
+    </div>
+    <div class="pie__legal">
+      <span>© {new Date().getFullYear()} {sitio.nombre}</span>
+      <span>
+        <a href={url('/aviso-legal/')}>Aviso legal</a>{' · '}
+        <a href={url('/privacidad/')}>Privacidad</a>{' · '}
+        <a href={url('/cookies/')}>Cookies</a>
+      </span>
+    </div>
+  </div>
+</footer>

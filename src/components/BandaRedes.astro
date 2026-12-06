@@ -1,0 +1,21 @@
+---
+// Banda azul de newsletter y redes (id="newsletter": destino del botón de la cabecera).
+import inicio from '../data/inicio.json';
+import sitio from '../data/sitio.json';
+import Pendiente from './Pendiente.astro';
+const b = inicio.banda;
+---
+<section class="banda sobre-azul seccion" id="newsletter" aria-labelledby="t-newsletter">
+  <div class="contenedor">
+    <span class="divisor" aria-hidden="true"></span>
+    <h2 class="titular titular--h2" id="t-newsletter">{b.titulo} <br />{b.titulo2}</h2>
+    <p>{b.texto}</p>
+    <div class="banda__acciones">
+      {sitio.redes.newsletter
+        ? <a class="boton boton--acento" href={sitio.redes.newsletter} rel="noopener">Suscribirse a la newsletter <span class="flecha" aria-hidden="true">↗</span></a>
+        : <span class="boton boton--acento" aria-disabled="true">Newsletter <Pendiente texto="URL" /></span>}
+      <a class="boton boton--contorno-blanco" href={sitio.redes.linkedin} rel="noopener">Perfil de LinkedIn <span class="flecha" aria-hidden="true">↗</span></a>
+      <a class="boton boton--contorno-blanco" href={sitio.redes.instagram} rel="noopener">Instagram <span class="flecha" aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</section>

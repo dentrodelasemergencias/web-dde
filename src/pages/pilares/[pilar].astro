@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import Tarjeta from '../../components/Tarjeta.astro';
+import { getArticulos, pilares, type Pilar } from '../../lib/util';
+
+export async function getStaticPaths() {
+  return pilares.map((pilar) => ({ params: { pilar: pilar.id }, props: { pilar } }));
+}
+
+interface Props { pilar: Pilar }
+const { pilar } = Astro.props;
+const articulos = (await getArticulos()).filter((a) => a.data.pilar === pilar.id);
+---
+<Base titulo={pilar.nombre} descripcion={pilar.descripcion}>
+  <header class="cabecera-pagina seccion--gris">
+    <div class="contenedor">
+      <p class="antetitulo">Pilar editorial</p>
+      <span class="pilar-cabeza__num" aria-hidden="true">{pilar.numero}</span>
+      <h1 class="titular titular--h1">{pilar.nombre}</h1>
+      <p class="bajada">{pilar.descripcion}</p>
+      <h2 class="visualmente-oculto">Temas</h2>
+      <ul class="temas" style="margin-top:2rem">
+        {pilar.temas.map((t) => <li>{t}</li>)}
+      </ul>
+      <p class="pilar-objetivo">{pilar.objetivo}</p>
+    </div>
+  </header>
+  <section class="seccion" aria-labelledby="t-articulos">
+    <div class="contenedor">
+      <div class="seccion__cabeza">
+        <div>
+          <span class="divisor" aria-hidden="true"></span>
+          <h2 class="titular titular--h2" id="t-articulos">Artículos del <span class="clave">pilar</span></h2>
+        </div>
+      </div>
+      {articulos.length
+        ? <ul class="rejilla rejilla--3">{articulos.map((a) => <li><Tarjeta articulo={a} /></li>)}</ul>
+        : <div class="vacio"><p>Todavía no hay artículos publicados en este pilar.</p></div>}
+    </div>
+  </section>
+</Base>

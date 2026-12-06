@@ -1,0 +1,6 @@
+---
+// Marcador visible de información que falta. Nunca se rellena con texto inventado.
+interface Props { texto: string }
+const { texto } = Astro.props;
+---
+<span class="pendiente">[PENDIENTE: {texto}]</span>

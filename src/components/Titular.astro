@@ -1,0 +1,19 @@
+---
+// Titular de marca: mayúsculas, azul, una sola palabra clave en naranja (manual §7 y §35).
+import { partirTitulo } from '../lib/util';
+
+interface Props {
+  texto: string;
+  clave?: string;
+  nivel?: 1 | 2 | 3;
+  tamano?: 'hero' | 'h1' | 'h2';
+  id?: string;
+  class?: string;
+}
+const { texto, clave, nivel = 2, tamano = nivel === 1 ? 'h1' : 'h2', id, class: clase = '' } = Astro.props;
+const [antes, palabra, despues] = partirTitulo(texto, clave);
+const Etiqueta = `h${nivel}` as 'h1' | 'h2' | 'h3';
+---
+<Etiqueta class:list={['titular', `titular--${tamano}`, clase]} id={id}>
+  {antes}{palabra && <span class="clave">{palabra}</span>}{despues}
+</Etiqueta>

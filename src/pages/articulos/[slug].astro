@@ -1,0 +1,116 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Titular from '../../components/Titular.astro';
+import Tarjeta from '../../components/Tarjeta.astro';
+import FotoPendiente from '../../components/FotoPendiente.astro';
+import Pendiente from '../../components/Pendiente.astro';
+import sitio from '../../data/sitio.json';
+import { getArticulos, getPilar, fechaLarga, minutosLectura, url, type Articulo } from '../../lib/util';
+
+export async function getStaticPaths() {
+  const articulos = await getArticulos();
+  return articulos.map((articulo) => ({ params: { slug: articulo.id }, props: { articulo, todos: articulos } }));
+}
+
+interface Props { articulo: Articulo; todos: Articulo[] }
+const { articulo, todos } = Astro.props;
+const d = articulo.data;
+const pilar = getPilar(d.pilar);
+const { Content, headings } = await render(articulo);
+const indice = headings.filter((h) => h.depth === 2);
+const minutos = minutosLectura(articulo.body);
+
+const relacionados = [
+  ...todos.filter((a) => a.id !== articulo.id && a.data.pilar === d.pilar),
+  ...todos.filter((a) => a.id !== articulo.id && a.data.pilar !== d.pilar),
+].slice(0, 3);
+
+const og = d.imagen ? (await getImage({ src: d.imagen, width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src : undefined;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: d.titulo,
+  description: d.bajada,
+  inLanguage: 'es-ES',
+  author: { '@type': 'Person', name: sitio.autor, url: sitio.redes.linkedin },
+  publisher: { '@type': 'Organization', name: sitio.nombre, logo: { '@type': 'ImageObject', url: new URL(url('/iconos/DDE_isotipo_512.png'), Astro.site).href } },
+  mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).href,
+  ...(d.fecha && { datePublished: d.fecha.toISOString() }),
+  ...(og && { image: new URL(og, Astro.site).href }),
+};
+---
+<Base titulo={d.titulo} descripcion={d.bajada} tipo="article" imagenOg={og} jsonLd={jsonLd} noindex={d.borrador}>
+  <article>
+    <header class="articulo__cabeza">
+      <div class="contenedor">
+        <p class="antetitulo"><a href={url(`/pilares/${pilar.id}/`)} style="color:inherit;text-decoration:none">Pilar {pilar.numero} · {pilar.nombre}</a></p>
+        <Titular texto={d.titulo} clave={d.clave} nivel={1} />
+        <p class="bajada">{d.bajada}</p>
+        <div class="articulo__meta">
+          <span>Por <a href={url('/autor/')}><strong>{sitio.autor}</strong></a></span>
+          {d.fecha ? <time datetime={d.fecha.toISOString()}>{fechaLarga(d.fecha)}</time> : <span><Pendiente texto="fecha" /></span>}
+          <span>{minutos} min de lectura</span>
+          {d.borrador && <span class="borrador">Borrador</span>}
+        </div>
+      </div>
+    </header>
+
+    <div class="contenedor">
+      <figure class="articulo__imagen">
+        <div class="marco-16x9">
+          {d.imagen
+            ? <Image class="foto" src={d.imagen} alt={d.alt ?? ''} widths={[800, 1280, 1600]} sizes="(min-width: 1300px) 1240px, 100vw" loading="eager" />
+            : <FotoPendiente etiqueta="Fotografía del artículo pendiente" texto="Foto pendiente · 1600 × 900" />}
+        </div>
+      </figure>
+
+      <div class="articulo__cuerpo">
+        {indice.length >= 3 ? (
+          <nav class="indice" aria-labelledby="t-indice">
+            <details open>
+              <summary id="t-indice">En este artículo</summary>
+              <ol>{indice.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+            </details>
+          </nav>
+        ) : <div aria-hidden="true"></div>}
+
+        <div class="prosa">
+          <Content />
+
+          {d.original && (
+            <p><a class="enlace-flecha" href={d.original} rel="noopener">Ver la publicación original en LinkedIn <span class="flecha" aria-hidden="true">↗</span></a></p>
+          )}
+
+          <aside class="cierre-articulo sobre-azul" aria-label="Seguir el proyecto">
+            <p>Si te interesa este enfoque, en LinkedIn tienes más contenidos del proyecto con un desarrollo técnico.</p>
+            <div class="banda__acciones" style="margin:0">
+              {sitio.redes.newsletter
+                ? <a class="boton boton--acento" href={sitio.redes.newsletter} rel="noopener">Newsletter <span class="flecha" aria-hidden="true">↗</span></a>
+                : <span class="boton boton--acento" aria-disabled="true">Newsletter <Pendiente texto="URL" /></span>}
+              <a class="boton boton--contorno-blanco" href={sitio.redes.linkedin} rel="noopener">LinkedIn <span class="flecha" aria-hidden="true">↗</span></a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  {relacionados.length > 0 && (
+    <section class="seccion" aria-labelledby="t-relacionados">
+      <div class="contenedor">
+        <div class="seccion__cabeza">
+          <div>
+            <span class="divisor" aria-hidden="true"></span>
+            <h2 class="titular titular--h2" id="t-relacionados">Sigue <span class="clave">leyendo</span></h2>
+          </div>
+          <a class="enlace-flecha" href={url('/articulos/')}>Todos los artículos <span class="flecha" aria-hidden="true">→</span></a>
+        </div>
+        <ul class="rejilla rejilla--3">
+          {relacionados.map((a) => <li><Tarjeta articulo={a} bajada={false} /></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+</Base>

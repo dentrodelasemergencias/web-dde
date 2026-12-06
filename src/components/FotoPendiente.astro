@@ -1,0 +1,8 @@
+---
+// Marcador neutro hasta que lleguen las fotos reales (gris #F2F4F7 + «Foto pendiente»).
+interface Props { etiqueta?: string; texto?: string }
+const { etiqueta = 'Fotografía pendiente', texto = 'Foto pendiente' } = Astro.props;
+---
+<div class="foto-pendiente" role="img" aria-label={etiqueta}>
+  <span class="foto-pendiente__texto">{texto}</span>
+</div>

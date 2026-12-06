@@ -1,0 +1,69 @@
+---
+// Páginas de texto: Qué es DDE (/proyecto/), Autor, Aviso legal, Privacidad y Cookies.
+// El texto de cada una está en src/content/paginas/<nombre>.md
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Titular from '../components/Titular.astro';
+import sitio from '../data/sitio.json';
+import { url } from '../lib/util';
+
+export async function getStaticPaths() {
+  const paginas = await getCollection('paginas');
+  return paginas.map((pagina) => ({ params: { pagina: pagina.id }, props: { pagina } }));
+}
+
+interface Props { pagina: CollectionEntry<'paginas'> }
+const { pagina } = Astro.props;
+const d = pagina.data;
+const { Content } = await render(pagina);
+const legales = ['aviso-legal', 'privacidad', 'cookies'];
+const esLegal = legales.includes(pagina.id);
+---
+<Base titulo={d.titulo} descripcion={d.descripcion}>
+  <header class="cabecera-pagina">
+    <div class="contenedor">
+      {d.antetitulo && <p class="antetitulo">{d.antetitulo}</p>}
+      <Titular texto={d.titulo} clave={d.clave} nivel={1} />
+      {d.bajada && <p class="bajada">{d.bajada}</p>}
+    </div>
+  </header>
+
+  <div class="contenedor pagina">
+    <div class="pagina__rejilla">
+      <aside class="pagina__lateral">
+        {pagina.id === 'autor' && (
+          <Fragment>
+            <h2>En redes</h2>
+            <ul>
+              <li><a href={sitio.redes.linkedin} rel="noopener">LinkedIn ↗</a></li>
+              <li><a href={sitio.redes.instagram} rel="noopener">Instagram del proyecto ↗</a></li>
+            </ul>
+          </Fragment>
+        )}
+        {esLegal && (
+          <Fragment>
+            <h2>Información legal</h2>
+            <ul>
+              <li><a href={url('/aviso-legal/')} aria-current={pagina.id === 'aviso-legal' ? 'page' : undefined}>Aviso legal</a></li>
+              <li><a href={url('/privacidad/')} aria-current={pagina.id === 'privacidad' ? 'page' : undefined}>Privacidad</a></li>
+              <li><a href={url('/cookies/')} aria-current={pagina.id === 'cookies' ? 'page' : undefined}>Cookies</a></li>
+            </ul>
+          </Fragment>
+        )}
+        {pagina.id === 'proyecto' && (
+          <Fragment>
+            <h2>Sigue leyendo</h2>
+            <ul>
+              <li><a href={url('/pilares/')}>Los cinco pilares</a></li>
+              <li><a href={url('/articulos/')}>Artículos</a></li>
+              <li><a href={url('/autor/')}>Autor</a></li>
+            </ul>
+          </Fragment>
+        )}
+      </aside>
+      <div class="prosa">
+        <Content />
+      </div>
+    </div>
+  </div>
+</Base>

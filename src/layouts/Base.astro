@@ -1,0 +1,82 @@
+---
+// Plantilla común: <head>, SEO, cabecera y pie.
+import '@fontsource/montserrat/latin-400.css';
+import '@fontsource/montserrat/latin-500.css';
+import '@fontsource/montserrat/latin-600.css';
+import '@fontsource/montserrat/latin-700.css';
+import '@fontsource/montserrat/latin-800.css';
+import '../styles/dde.css';
+import Cabecera from '../components/Cabecera.astro';
+import Pie from '../components/Pie.astro';
+import sitio from '../data/sitio.json';
+import { url } from '../lib/util';
+
+interface Props {
+  titulo?: string;          // sin el nombre de la marca: se añade solo
+  descripcion?: string;
+  imagenOg?: string;        // URL absoluta o ruta pública
+  tipo?: 'website' | 'article';
+  jsonLd?: Record<string, unknown>;
+  noindex?: boolean;
+}
+
+const { titulo, descripcion = sitio.descripcion, imagenOg, tipo = 'website', jsonLd, noindex = false } = Astro.props;
+const tituloCompleto = titulo ? `${titulo} · ${sitio.nombre}` : `${sitio.nombre} · Divulgación sobre servicios de emergencias`;
+const canonica = new URL(Astro.url.pathname, Astro.site);
+const og = new URL(imagenOg ?? url('/og-dde.png'), Astro.site);
+
+const organizacion = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: sitio.nombre,
+  alternateName: sitio.siglas,
+  url: new URL(url('/'), Astro.site).href,
+  logo: new URL(url('/iconos/DDE_isotipo_512.png'), Astro.site).href,
+  sameAs: [sitio.redes.instagram].filter(Boolean),
+};
+---
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={canonica} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#0042C4" />
+
+    <link rel="icon" href={url('/favicon.ico')} sizes="any" />
+    <link rel="icon" type="image/png" href={url('/iconos/DDE_isotipo_32.png')} sizes="32x32" />
+    <link rel="apple-touch-icon" href={url('/iconos/DDE_isotipo_180.png')} />
+    <link rel="manifest" href={url('/manifest.webmanifest')} />
+    <link rel="sitemap" href={url('/sitemap-index.xml')} />
+    <link rel="alternate" type="application/rss+xml" title={`${sitio.nombre} · Artículos`} href={url('/rss.xml')} />
+
+    <meta property="og:type" content={tipo} />
+    <meta property="og:site_name" content={sitio.nombre} />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:title" content={titulo ?? sitio.nombre} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`Logotipo de ${sitio.nombre}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={titulo ?? sitio.nombre} />
+    <meta name="twitter:description" content={descripcion} />
+    <meta name="twitter:image" content={og} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(organizacion)} />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <Cabecera />
+    <main id="contenido">
+      <slot />
+    </main>
+    <Pie />
+  </body>
+</html>
