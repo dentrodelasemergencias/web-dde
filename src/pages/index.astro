@@ -21,7 +21,7 @@ const fotoPortada = foto(p.foto);
     <div class="contenedor portada__contenido">
       <p class="antetitulo entra">{p.antetitulo}</p>
       <h1 class="titular titular--hero entra entra--2" id="titular-portada">
-        {p.titular.map((linea) => <Fragment>{linea} <br /></Fragment>)}<span class="clave">{p.clave}</span>
+        {p.titular.map((linea) => <Fragment>{`${linea} `}<br /></Fragment>)}<span class="clave">{p.clave}</span>
       </h1>
       <p class="bajada entra entra--3">{p.bajada}</p>
       <div class="portada__acciones entra entra--3">
@@ -51,7 +51,7 @@ const fotoPortada = foto(p.foto);
       <div class="seccion__cabeza">
         <div>
           <span class="divisor" aria-hidden="true"></span>
-          <h2 class="titular titular--h2" id="t-pilares">{inicio.pilares.titulo} <span class="clave">{inicio.pilares.clave}</span> <br />{inicio.pilares.titulo2}</h2>
+          <h2 class="titular titular--h2" id="t-pilares">{inicio.pilares.titulo} <span class="clave">{inicio.pilares.clave}</span>{' '}<br />{inicio.pilares.titulo2}</h2>
         </div>
       </div>
       <ol class="pilares">

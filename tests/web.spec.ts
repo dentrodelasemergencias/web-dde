@@ -113,6 +113,14 @@ test('archivo: el filtro por pilar funciona', async ({ page }) => {
   await expect(page.getByRole('button', { name: /Dispositivos/ })).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('los titulares partidos en líneas se leen con espacios', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('h1')).toHaveText(/^\s*Más allá de lo visible\s*$/);
+  await expect(page.locator('#t-pilares')).toHaveText(/pilares editoriales/i);
+  await page.goto('/pilares/');
+  await expect(page.locator('h1')).toHaveText(/pilares editoriales/i);
+});
+
 test('se puede recorrer con teclado: saltar al contenido', async ({ page }) => {
   await page.goto('/');
   await page.keyboard.press('Tab');
