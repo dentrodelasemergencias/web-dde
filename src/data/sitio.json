@@ -4,10 +4,15 @@
   "descripcion": "Proyecto de divulgación especializada sobre cómo se organizan, coordinan y funcionan los servicios de emergencias.",
   "lema": "Divulgación técnica, clara y profesional sobre cómo funcionan realmente los servicios de emergencias.",
   "autor": "Marcos Santiago Ramos",
+  "autorFicha": {
+    "cargo": "Asesor técnico en seguridad y emergencias",
+    "lugar": "Ferrol (A Coruña)",
+    "resumen": "Profesional del ámbito de la seguridad y las emergencias, con experiencia en intervención operativa, coordinación de servicios, planificación de dispositivos y gestión de recursos."
+  },
   "redes": {
     "instagram": "https://www.instagram.com/dentrodelasemergencias/",
     "linkedin": "https://es.linkedin.com/in/marcos-santiago-ramos-1b31aa262",
-    "newsletter": "",
+    "newsletter": "https://www.linkedin.com/newsletters/dentro-de-las-emergencias-7439713029535047680/",
     "x": "",
     "facebook": ""
   },

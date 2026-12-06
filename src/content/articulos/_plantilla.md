@@ -34,8 +34,13 @@ imagen: ../../assets/fotos/DDE_web_dispositivo_01.jpg
 # Texto alternativo: describe lo que se ve, para quien no puede ver la imagen.
 alt: "Ambulancias y personal sanitario junto a un puesto de mando durante una procesión"
 
-# Enlace a la publicación original en LinkedIn (opcional).
-# original: "https://..."
+# Enlace al artículo en la newsletter de LinkedIn (opcional).
+# Si pones el enlace y NO escribes texto debajo de las líneas ---, la página
+# será una ficha con un botón «Leer el artículo completo» que lleva a LinkedIn.
+# original: "https://www.linkedin.com/pulse/..."
+
+# Serie (opcional): mismo nombre exacto en todas las entregas.
+# serie: "Semana Santa y emergencias"
 
 # true = borrador (solo se ve en tu ordenador). false = se publica.
 borrador: true

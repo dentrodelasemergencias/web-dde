@@ -104,13 +104,48 @@ test('navegación de escritorio visible y página actual marcada', async ({ page
 
 test('archivo: el filtro por pilar funciona', async ({ page }) => {
   await page.goto('/articulos/');
-  await expect(page.locator('#archivo-estado')).toHaveText('2 artículos');
-  await page.getByRole('button', { name: /Comunicaciones/ }).click();
+  const total = await page.locator('[data-pilar]').count();
+  expect(total).toBeGreaterThanOrEqual(25);
+  await expect(page.locator('#archivo-estado')).toHaveText(`${total} artículos`);
+  const boton = page.getByRole('button', { name: /Comunicaciones/ });
+  const esperado = Number(await boton.locator('.filtro__n').textContent());
+  await boton.click();
+  await expect(page.locator('#archivo-estado')).toHaveText(esperado === 1 ? '1 artículo' : `${esperado} artículos`);
+  await expect(page.locator('[data-pilar]:visible')).toHaveCount(esperado);
+  await expect(boton).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('archivo: el buscador encuentra sin tildes y combina con el pilar', async ({ page }) => {
+  await page.goto('/articulos/');
+  await page.getByLabel('Buscar en los artículos').fill('proteccion civil');
+  await expect(page.locator('[data-pilar]:visible')).toHaveCount(1);
+  await expect(page.locator('[data-pilar]:visible')).toContainText('Protección Civil');
+  await page.getByLabel('Buscar en los artículos').fill('zzzz');
   await expect(page.locator('#archivo-estado')).toHaveText('0 artículos');
   await expect(page.locator('#archivo-vacio')).toBeVisible();
-  await page.getByRole('button', { name: /Dispositivos/ }).click();
-  await expect(page.locator('#archivo-estado')).toHaveText('1 artículo');
-  await expect(page.getByRole('button', { name: /Dispositivos/ })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('ficha enlazada: lleva al artículo completo en LinkedIn', async ({ page }) => {
+  await page.goto('/articulos/dmr-y-tetra/');
+  const enlace = page.getByRole('link', { name: /Leer el artículo completo/ });
+  await expect(enlace).toHaveAttribute('href', /^https:\/\/www\.linkedin\.com\/pulse\//);
+  await expect(page.getByRole('link', { name: /Suscribirse a la newsletter/ }).first()).toHaveAttribute('href', /linkedin\.com\/newsletters\//);
+});
+
+test('serie: muestra las entregas y marca la actual', async ({ page }) => {
+  await page.goto('/articulos/comunicaciones-operativas/');
+  const serie = page.getByRole('navigation', { name: /Semana Santa y emergencias/ });
+  await expect(serie.getByRole('link')).toHaveCount(7);
+  await expect(serie.locator('[aria-current="page"]')).toHaveText('Comunicaciones operativas');
+});
+
+test('compartir: copia el enlace y lo anuncia', async ({ page, context }, info) => {
+  test.skip(info.project.name !== 'escritorio-1440', 'basta con una resolución');
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/articulos/que-es-un-pma/');
+  await page.getByRole('button', { name: 'Copiar enlace' }).click();
+  await expect(page.locator('#compartir-aviso')).toHaveText('Enlace copiado');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('/articulos/que-es-un-pma/');
 });
 
 test('los titulares partidos en líneas se leen con espacios', async ({ page }) => {

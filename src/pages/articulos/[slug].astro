@@ -4,10 +4,9 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Titular from '../../components/Titular.astro';
 import Tarjeta from '../../components/Tarjeta.astro';
-import FotoPendiente from '../../components/FotoPendiente.astro';
 import Pendiente from '../../components/Pendiente.astro';
 import sitio from '../../data/sitio.json';
-import { getArticulos, getPilar, fechaLarga, minutosLectura, url, type Articulo } from '../../lib/util';
+import { getArticulos, getPilar, fechaLarga, minutosLectura, url, esFicha, type Articulo } from '../../lib/util';
 
 export async function getStaticPaths() {
   const articulos = await getArticulos();
@@ -21,10 +20,17 @@ const pilar = getPilar(d.pilar);
 const { Content, headings } = await render(articulo);
 const indice = headings.filter((h) => h.depth === 2);
 const minutos = minutosLectura(articulo.body);
+const ficha = esFicha(articulo);
+
+// Serie: el resto de entregas, en orden de publicación
+const serie = d.serie
+  ? todos.filter((a) => a.data.serie === d.serie).sort((x, y) => (x.data.fecha?.getTime() ?? 0) - (y.data.fecha?.getTime() ?? 0))
+  : [];
+const enSerie = new Set(serie.map((a) => a.id));
 
 const relacionados = [
-  ...todos.filter((a) => a.id !== articulo.id && a.data.pilar === d.pilar),
-  ...todos.filter((a) => a.id !== articulo.id && a.data.pilar !== d.pilar),
+  ...todos.filter((a) => a.id !== articulo.id && !enSerie.has(a.id) && a.data.pilar === d.pilar),
+  ...todos.filter((a) => a.id !== articulo.id && !enSerie.has(a.id) && a.data.pilar !== d.pilar),
 ].slice(0, 3);
 
 const og = d.imagen ? (await getImage({ src: d.imagen, width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src : undefined;
@@ -42,7 +48,8 @@ const jsonLd = {
 };
 ---
 <Base titulo={d.titulo} descripcion={d.bajada} tipo="article" imagenOg={og} jsonLd={jsonLd} noindex={d.borrador}>
-  <article>
+  {!ficha && <div class="progreso" aria-hidden="true"><span id="progreso-barra"></span></div>}
+  <article id="articulo">
     <header class="articulo__cabeza">
       <div class="contenedor">
         <p class="antetitulo"><a href={url(`/pilares/${pilar.id}/`)} style="color:inherit;text-decoration:none">Pilar {pilar.numero} · {pilar.nombre}</a></p>
@@ -51,43 +58,76 @@ const jsonLd = {
         <div class="articulo__meta">
           <span>Por <a href={url('/autor/')}><strong>{sitio.autor}</strong></a></span>
           {d.fecha ? <time datetime={d.fecha.toISOString()}>{fechaLarga(d.fecha)}</time> : <span><Pendiente texto="fecha" /></span>}
-          <span>{minutos} min de lectura</span>
+          {ficha ? <span>Newsletter en LinkedIn</span> : <span>{minutos} min de lectura</span>}
           {d.borrador && <span class="borrador">Borrador</span>}
         </div>
       </div>
     </header>
 
     <div class="contenedor">
-      <figure class="articulo__imagen">
-        <div class="marco-16x9">
-          {d.imagen
-            ? <Image class="foto" src={d.imagen} alt={d.alt ?? ''} widths={[800, 1280, 1600]} sizes="(min-width: 1300px) 1240px, 100vw" loading="eager" />
-            : <FotoPendiente etiqueta="Fotografía del artículo pendiente" texto="Foto pendiente · 1600 × 900" />}
-        </div>
-      </figure>
+      {d.imagen && (
+        <figure class="articulo__imagen">
+          <div class="marco-16x9">
+            <Image class="foto" src={d.imagen} alt={d.alt ?? ''} widths={[800, 1280, 1600]} sizes="(min-width: 1300px) 1240px, 100vw" loading="eager" />
+          </div>
+        </figure>
+      )}
 
-      <div class="articulo__cuerpo">
-        {indice.length >= 3 ? (
-          <nav class="indice" aria-labelledby="t-indice">
-            <details open>
-              <summary id="t-indice">En este artículo</summary>
-              <ol>{indice.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
-            </details>
-          </nav>
-        ) : <div aria-hidden="true"></div>}
+      <div class:list={['articulo__cuerpo', { 'articulo__cuerpo--solo': indice.length < 3 && serie.length < 2 }]}>
+        <div class="articulo__lateral">
+          {indice.length >= 3 && (
+            <nav class="indice" aria-labelledby="t-indice">
+              <details open>
+                <summary id="t-indice">En este artículo</summary>
+                <ol>{indice.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+              </details>
+            </nav>
+          )}
+          {serie.length > 1 && (
+            <nav class="serie" aria-labelledby="t-serie">
+              <p class="serie__etiqueta">Serie · {serie.length} entregas</p>
+              <h2 class="serie__titulo" id="t-serie">{d.serie}</h2>
+              <ol>
+                {serie.map((a) => (
+                  <li>
+                    <a href={url(`/articulos/${a.id}/`)} aria-current={a.id === articulo.id ? 'page' : undefined}>{a.data.titulo}</a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
+        </div>
 
         <div class="prosa">
-          <Content />
+          {ficha && d.original ? (
+            <div class="ficha-linkedin">
+              <p class="ficha-linkedin__etiqueta">Newsletter · {sitio.nombre}</p>
+              <p class="ficha-linkedin__texto">Este artículo se publicó en la newsletter del proyecto en LinkedIn. Puedes leerlo completo allí.</p>
+              <a class="boton" href={d.original} rel="noopener" target="_blank">Leer el artículo completo <span class="flecha" aria-hidden="true">↗</span><span class="sr-only"> en LinkedIn (se abre en otra pestaña)</span></a>
+            </div>
+          ) : (
+            <Content />
+          )}
 
-          {d.original && (
+          {!ficha && d.original && (
             <p><a class="enlace-flecha" href={d.original} rel="noopener">Ver la publicación original en LinkedIn <span class="flecha" aria-hidden="true">↗</span></a></p>
           )}
 
+          <div class="compartir" aria-labelledby="t-compartir">
+            <h2 class="compartir__titulo" id="t-compartir">Compartir este artículo</h2>
+            <div class="compartir__acciones">
+              <button class="boton boton--secundario boton--peque" type="button" id="copiar-enlace">Copiar enlace</button>
+              <a class="boton boton--secundario boton--peque" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(new URL(Astro.url.pathname, Astro.site).href)}`} rel="noopener" target="_blank">LinkedIn <span class="flecha" aria-hidden="true">↗</span><span class="sr-only"> (se abre en otra pestaña)</span></a>
+              <button class="boton boton--secundario boton--peque" type="button" id="compartir-nativo" hidden>Más opciones</button>
+            </div>
+            <p class="compartir__aviso" id="compartir-aviso" role="status" aria-live="polite"></p>
+          </div>
+
           <aside class="cierre-articulo sobre-azul" aria-label="Seguir el proyecto">
-            <p>Si te interesa este enfoque, en LinkedIn tienes más contenidos del proyecto con un desarrollo técnico.</p>
+            <p>Si te interesa este enfoque, suscríbete a la newsletter en LinkedIn: cada quince días, un nuevo artículo.</p>
             <div class="banda__acciones" style="margin:0">
               {sitio.redes.newsletter
-                ? <a class="boton boton--acento" href={sitio.redes.newsletter} rel="noopener">Newsletter <span class="flecha" aria-hidden="true">↗</span></a>
+                ? <a class="boton boton--acento" href={sitio.redes.newsletter} rel="noopener">Suscribirse a la newsletter <span class="flecha" aria-hidden="true">↗</span></a>
                 : <span class="boton boton--acento" aria-disabled="true">Newsletter <Pendiente texto="URL" /></span>}
               <a class="boton boton--contorno-blanco" href={sitio.redes.linkedin} rel="noopener">LinkedIn <span class="flecha" aria-hidden="true">↗</span></a>
             </div>
@@ -114,3 +154,60 @@ const jsonLd = {
     </section>
   )}
 </Base>
+
+<script>
+  // 1. Barra de progreso de lectura (solo transform: no provoca recálculo de diseño).
+  const articulo = document.getElementById('articulo');
+  const barra = document.getElementById('progreso-barra');
+  let pendiente = false;
+  const medir = () => {
+    pendiente = false;
+    if (!articulo || !barra) return;
+    const r = articulo.getBoundingClientRect();
+    const total = r.height - window.innerHeight;
+    const p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
+    barra.style.transform = `scaleX(${p})`;
+  };
+  const pedir = () => { if (!pendiente) { pendiente = true; requestAnimationFrame(medir); } };
+  addEventListener('scroll', pedir, { passive: true });
+  addEventListener('resize', pedir);
+  medir();
+
+  // 2. Índice: marca el apartado que se está leyendo.
+  const enlaces = [...document.querySelectorAll<HTMLAnchorElement>('.indice a')];
+  if (enlaces.length) {
+    const apartados = enlaces
+      .map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
+      .filter((h): h is HTMLElement => !!h);
+    const marcar = () => {
+      let actual = apartados[0];
+      for (const h of apartados) if (h.getBoundingClientRect().top < window.innerHeight * 0.35) actual = h;
+      enlaces.forEach((a) => {
+        if (a.hash.slice(1) === actual?.id) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
+    };
+    let espera = false;
+    addEventListener('scroll', () => { if (!espera) { espera = true; requestAnimationFrame(() => { espera = false; marcar(); }); } }, { passive: true });
+    marcar();
+  }
+
+  // 3. Compartir: copiar enlace y menú nativo del móvil si existe.
+  const aviso = document.getElementById('compartir-aviso');
+  const avisar = (t: string) => {
+    if (!aviso) return;
+    aviso.textContent = t;
+    setTimeout(() => { if (aviso.textContent === t) aviso.textContent = ''; }, 3000);
+  };
+  document.getElementById('copiar-enlace')?.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(location.href); avisar('Enlace copiado'); }
+    catch { avisar('No se ha podido copiar. Copia la dirección desde la barra del navegador.'); }
+  });
+  const nativo = document.getElementById('compartir-nativo');
+  if (nativo && 'share' in navigator) {
+    nativo.hidden = false;
+    nativo.addEventListener('click', () => {
+      navigator.share({ title: document.title, url: location.href }).catch(() => {});
+    });
+  }
+</script>

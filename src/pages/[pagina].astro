@@ -18,8 +18,18 @@ const d = pagina.data;
 const { Content } = await render(pagina);
 const legales = ['aviso-legal', 'privacidad', 'cookies'];
 const esLegal = legales.includes(pagina.id);
+const jsonLd = pagina.id === 'autor'
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      name: sitio.autor,
+      jobTitle: sitio.autorFicha.cargo,
+      address: { '@type': 'PostalAddress', addressLocality: 'Ferrol', addressCountry: 'ES' },
+      sameAs: [sitio.redes.linkedin],
+    }
+  : undefined;
 ---
-<Base titulo={d.titulo} descripcion={d.descripcion}>
+<Base titulo={d.titulo} descripcion={d.descripcion} jsonLd={jsonLd}>
   <header class="cabecera-pagina">
     <div class="contenedor">
       {d.antetitulo && <p class="antetitulo">{d.antetitulo}</p>}
@@ -35,6 +45,7 @@ const esLegal = legales.includes(pagina.id);
           <Fragment>
             <h2>En redes</h2>
             <ul>
+              {sitio.redes.newsletter && <li><a href={sitio.redes.newsletter} rel="noopener">Newsletter ↗</a></li>}
               <li><a href={sitio.redes.linkedin} rel="noopener">LinkedIn ↗</a></li>
               <li><a href={sitio.redes.instagram} rel="noopener">Instagram del proyecto ↗</a></li>
             </ul>

@@ -11,11 +11,15 @@ const articulos = await getArticulos();
       <p class="antetitulo">Archivo</p>
       <h1 class="titular titular--h1">Todos los <span class="clave">contenidos</span></h1>
       <p class="bajada">Artículos de divulgación ordenados por pilar editorial: del funcionamiento general del sistema al análisis de dispositivos reales.</p>
+      <div class="buscador" role="search">
+        <label for="buscar">Buscar en los artículos</label>
+        <input id="buscar" type="search" autocomplete="off" placeholder="Por ejemplo: PMA, coordinación, TETRA…" />
+      </div>
       <div role="group" aria-label="Filtrar por pilar">
         <ul class="filtros">
-          <li><button class="filtro" type="button" data-filtro="todos" aria-pressed="true">Todos</button></li>
+          <li><button class="filtro" type="button" data-filtro="todos" aria-pressed="true">Todos <span class="filtro__n">{articulos.length}</span></button></li>
           {pilares.map((p) => (
-            <li><button class="filtro" type="button" data-filtro={p.id} aria-pressed="false">{p.numero} · {p.corto}</button></li>
+            <li><button class="filtro" type="button" data-filtro={p.id} aria-pressed="false">{p.numero} · {p.corto} <span class="filtro__n">{articulos.filter((a) => a.data.pilar === p.id).length}</span></button></li>
           ))}
         </ul>
       </div>
@@ -29,26 +33,33 @@ const articulos = await getArticulos();
       </p>
       {articulos.length > 0 && (
         <ul class="rejilla rejilla--3">
-          {articulos.map((a) => <li data-pilar={a.data.pilar}><Tarjeta articulo={a} nivel={2} /></li>)}
+          {articulos.map((a) => <li data-pilar={a.data.pilar} data-texto={`${a.data.titulo} ${a.data.bajada} ${a.data.clave ?? ''}`}><Tarjeta articulo={a} nivel={2} /></li>)}
         </ul>
       )}
       <div class="vacio" id="archivo-vacio" hidden={articulos.length > 0}>
-        <p>Todavía no hay artículos publicados en este pilar.</p>
+        <p>No hay artículos con ese filtro o esa búsqueda.</p>
       </div>
     </div>
   </section>
 </Base>
 
 <script>
-  // Filtro por pilar. Sin JavaScript se ven todos los artículos.
+  // Filtro por pilar y buscador. Sin JavaScript se ven todos los artículos.
   const filtros = document.querySelectorAll<HTMLButtonElement>('.filtro');
   const items = document.querySelectorAll<HTMLElement>('[data-pilar]');
   const estado = document.getElementById('archivo-estado');
   const vacio = document.getElementById('archivo-vacio');
-  const aplicar = (pilar: string) => {
+  const buscar = document.getElementById('buscar') as HTMLInputElement | null;
+  // Sin tildes ni mayúsculas: «coordinacion» encuentra «Coordinación».
+  const normal = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  let pilarActual = 'todos';
+  const aplicar = (pilar = pilarActual) => {
+    pilarActual = pilar;
+    const palabras = normal(buscar?.value ?? '').split(/\s+/).filter(Boolean);
     let n = 0;
     items.forEach((it) => {
-      const ver = pilar === 'todos' || it.dataset.pilar === pilar;
+      const texto = normal(it.dataset.texto ?? '');
+      const ver = (pilar === 'todos' || it.dataset.pilar === pilar) && palabras.every((p) => texto.includes(p));
       it.hidden = !ver;
       if (ver) n++;
     });
@@ -57,6 +68,7 @@ const articulos = await getArticulos();
     if (vacio) vacio.hidden = n !== 0;
   };
   filtros.forEach((f) => f.addEventListener('click', () => aplicar(f.dataset.filtro ?? 'todos')));
+  buscar?.addEventListener('input', () => aplicar());
   // Permite enlazar a un filtro: /articulos/?pilar=dispositivos
   const inicial = new URLSearchParams(location.search).get('pilar');
   if (inicial && [...filtros].some((f) => f.dataset.filtro === inicial)) aplicar(inicial);

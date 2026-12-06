@@ -32,9 +32,19 @@
       "No es una cuenta de frases motivacionales."
     ]
   },
+  "serie": {
+    "nombre": "Semana Santa y emergencias",
+    "clave": "Semana Santa",
+    "antetitulo": "Serie destacada",
+    "texto": "Siete entregas para entender todo lo que hay detrás de un dispositivo especial de Semana Santa: sanidad, seguridad, coordinación, autoprotección y comunicaciones."
+  },
+  "autor": {
+    "titulo": "Quién",
+    "clave": "escribe"
+  },
   "banda": {
     "titulo": "Sigue el proyecto",
     "titulo2": "en LinkedIn",
-    "texto": "Si te interesa este enfoque, en LinkedIn se publican los contenidos del proyecto con un desarrollo más técnico."
+    "texto": "Cada quince días, un nuevo artículo en la newsletter «Dentro de las Emergencias». Suscríbete en LinkedIn para no perderte ninguno."
   }
 }

@@ -20,6 +20,11 @@ export async function getArticulos(): Promise<Articulo[]> {
   return todos.sort((a, b) => (b.data.fecha?.getTime() ?? 0) - (a.data.fecha?.getTime() ?? 0));
 }
 
+/** Ficha enlazada: el artículo no tiene texto en la web y se lee completo en LinkedIn. */
+export function esFicha(a: Articulo): boolean {
+  return (a.body ?? '').replace(/<!--[\s\S]*?-->/g, '').trim() === '';
+}
+
 export function getPilar(id: string): Pilar {
   const p = pilares.find((x) => x.id === id);
   if (!p) throw new Error(`Pilar desconocido: ${id}`);

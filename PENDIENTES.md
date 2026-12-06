@@ -19,22 +19,24 @@ En la web, todo lo que falta aparece marcado como `[PENDIENTE: …]` con un recu
 2. **Dominio** dentrodelasemergencias.es: dónde están las DNS y si se usa en la web. Por ahora se publica en la dirección gratuita de GitHub. El archivo `CNAME.pendiente` está preparado y **sin activar**.
 3. **Textos legales.** Son plantillas que debe revisar alguien con conocimientos legales.
 
-## Contenido que falta
+## Contenido
 
-- [ ] 8–12 fotografías reales con derechos de uso (ver `src/assets/fotos/LEEME.md`)
+- [x] Los 25 artículos de la newsletter están enlazados como fichas: fecha, pilar, resumen breve y botón «Leer el artículo completo» en LinkedIn
+- [x] URL de la newsletter
+- [x] Bio de la página de autor, redactada a partir del «Acerca de» de LinkedIn. **Revísala.**
+- [ ] **Revisar los resúmenes y el pilar de cada artículo.** Los he escrito y asignado yo, así que conviene revisarlos.
+- [ ] El texto de la ficha «Planes específicos de autoprotección» en LinkedIn empieza igual que «Coordinación entre servicios y mandos». Revisa si es un error de copia en LinkedIn.
+- [ ] Opcional: pegar el texto completo de los artículos en la web. Basta con añadirlo debajo de la ficha y la página pasa a mostrar el artículo entero.
+- [ ] 8–12 fotografías reales con derechos de uso (ver `src/assets/fotos/LEEME.md`). Mientras no haya fotos, las tarjetas usan una portada tipográfica con el número del pilar.
 - [ ] Logo vectorial (SVG/PDF) y versión en blanco. Hasta que exista, no hay logo sobre fondos oscuros ni sobre fotos.
-- [ ] Texto completo de «¿Qué es un PMA y qué ocurre dentro de él?» y de «Decidir bajo presión…» (ahora son borradores y no salen en la web publicada)
-- [ ] Fechas de publicación de esos artículos
-- [ ] URL de la newsletter de LinkedIn
 - [ ] Usuarios de X y Facebook, si siguen activos (`src/data/sitio.json`)
 - [ ] Correo de contacto público (`src/data/sitio.json`)
 - [ ] Datos del titular para los textos legales: nombre, NIF, domicilio y correo para RGPD
-- [ ] Bio breve para la página de autor
-- [ ] Cuenta de GitHub para el repositorio
+- [x] Cuenta de GitHub: `dentrodelasemergencias`
 
 ## Técnico
 
 - [x] Node.js y Git instalados
 - [x] Pruebas automáticas con Playwright (`npm test`)
-- [ ] Crear el repositorio público en GitHub y activar Pages (Settings → Pages → GitHub Actions)
+- [x] Repositorio público en GitHub con publicación automática: https://dentrodelasemergencias.github.io/web-dde/
 - [ ] Figma: la cuenta conectada tiene asiento de **solo lectura** («View») en el plan Starter, así que no permite crear ni editar diseños. Hace falta un asiento de edición si se quiere llevar el diseño a Figma.

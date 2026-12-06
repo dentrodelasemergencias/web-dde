@@ -4,10 +4,18 @@ import Base from '../layouts/Base.astro';
 import FotoPendiente from '../components/FotoPendiente.astro';
 import Tarjeta from '../components/Tarjeta.astro';
 import BandaRedes from '../components/BandaRedes.astro';
+import Titular from '../components/Titular.astro';
 import inicio from '../data/inicio.json';
-import { getArticulos, pilares, url, foto } from '../lib/util';
+import sitio from '../data/sitio.json';
+import { getArticulos, pilares, url, foto, fechaLarga } from '../lib/util';
 
-const ultimos = (await getArticulos()).slice(0, 3);
+const todos = await getArticulos();
+const ultimos = todos.slice(0, 3);
+const serie = todos
+  .filter((a) => a.data.serie === inicio.serie.nombre)
+  .sort((x, y) => (x.data.fecha?.getTime() ?? 0) - (y.data.fecha?.getTime() ?? 0));
+const cuenta = (id: string) => todos.filter((a) => a.data.pilar === id).length;
+const af = sitio.autorFicha;
 const p = inicio.portada;
 const fotoPortada = foto(p.foto);
 ---
@@ -46,6 +54,31 @@ const fotoPortada = foto(p.foto);
     </div>
   </section>
 
+  {serie.length > 1 && (
+    <section class="seccion seccion--serie" aria-labelledby="t-serie-destacada">
+      <div class="contenedor">
+        <div class="seccion__cabeza">
+          <div>
+            <p class="antetitulo">{inicio.serie.antetitulo} · {serie.length} entregas</p>
+            <Titular texto={inicio.serie.nombre} clave={inicio.serie.clave} nivel={2} id="t-serie-destacada" />
+            <p class="seccion__texto">{inicio.serie.texto}</p>
+          </div>
+        </div>
+        <ol class="carril" aria-label={`Entregas de la serie ${inicio.serie.nombre}`}>
+          {serie.map((a, i) => (
+            <li class="carril__item">
+              <a href={url(`/articulos/${a.id}/`)}>
+                <span class="carril__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <span class="carril__titulo">{a.data.titulo}</span>
+                {a.data.fecha && <time class="carril__fecha" datetime={a.data.fecha.toISOString()}>{fechaLarga(a.data.fecha)}</time>}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
   <section class="seccion seccion--gris" id="pilares" aria-labelledby="t-pilares">
     <div class="contenedor">
       <div class="seccion__cabeza">
@@ -59,7 +92,7 @@ const fotoPortada = foto(p.foto);
           <li class="pilar">
             <a href={url(`/pilares/${pl.id}/`)}>
               <span class="pilar__num" aria-hidden="true">{pl.numero}</span>
-              <span class="pilar__nombre">{pl.nombre}</span>
+              <span class="pilar__nombre">{pl.nombre}<span class="pilar__cuenta">{cuenta(pl.id) === 1 ? '1 artículo' : `${cuenta(pl.id)} artículos`}</span></span>
               <p class="pilar__desc">{pl.resumen}</p>
               <span class="pilar__flecha" aria-hidden="true">→</span>
             </a>
@@ -81,6 +114,24 @@ const fotoPortada = foto(p.foto);
           {inicio.proyecto.noEs.map((t) => <li>{t}</li>)}
         </ul>
         <p style="margin-top:2rem"><a class="enlace-flecha" href={url('/proyecto/')}>Conocer el proyecto <span class="flecha" aria-hidden="true">→</span></a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion seccion--gris" aria-labelledby="t-autor">
+    <div class="contenedor autor-bloque">
+      <div>
+        <span class="divisor" aria-hidden="true"></span>
+        <h2 class="titular titular--h2" id="t-autor">{inicio.autor.titulo} <span class="clave">{inicio.autor.clave}</span></h2>
+      </div>
+      <div class="autor-bloque__ficha">
+        <p class="autor-bloque__nombre">{sitio.autor}</p>
+        <p class="autor-bloque__cargo">{af.cargo} · {af.lugar}</p>
+        <p class="autor-bloque__resumen">{af.resumen}</p>
+        <div class="banda__acciones">
+          <a class="boton" href={url('/autor/')}>Conocer al autor <span class="flecha" aria-hidden="true">→</span></a>
+          <a class="boton boton--secundario" href={sitio.redes.linkedin} rel="noopener">LinkedIn <span class="flecha" aria-hidden="true">↗</span></a>
+        </div>
       </div>
     </div>
   </section>

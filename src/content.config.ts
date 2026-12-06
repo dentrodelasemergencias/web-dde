@@ -18,7 +18,10 @@ const articulos = defineCollection({
       fecha: z.coerce.date().optional(),
       imagen: image().optional(),
       alt: z.string().optional(),
+      // Enlace al artículo en la newsletter de LinkedIn
       original: z.string().url().optional(),
+      // Nombre de la serie, si el artículo forma parte de una (p. ej. «Semana Santa y emergencias»)
+      serie: z.string().optional(),
       borrador: z.boolean().default(false),
     }),
 });

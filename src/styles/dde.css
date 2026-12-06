@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    Dentro de las Emergencias — sistema de diseño
    Fuente de verdad: DDE_Manual_Marca_Oficial.pdf (v. base 1.0)
    Para cambiar colores o tipografía, toca solo las variables de :root.
@@ -352,6 +352,7 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .filtro:active { transform: scale(0.97); }
 .filtro[aria-pressed="true"] { background: var(--azul); color: var(--blanco); }
+.filtro__n { margin-left: 0.35rem; font-weight: 600; opacity: 0.8; font-variant-numeric: tabular-nums; }
 .archivo-estado { margin: 0 0 2rem; font-size: var(--t-aux); color: var(--gris-medio); }
 .vacio { padding: 3rem 1.5rem; text-align: center; background: var(--gris-claro); }
 .vacio p { margin: 0; }
@@ -393,6 +394,113 @@ a:hover { text-decoration-thickness: 2px; }
 .cierre-articulo { margin-top: 4rem; padding: clamp(1.75rem, 4vw, 2.5rem); background: var(--azul); color: var(--blanco); }
 .cierre-articulo p { margin: 0 0 1.5rem; font-size: 1.125rem; font-weight: 500; line-height: 1.5; max-width: 46ch; }
 .cierre-articulo .pendiente { color: var(--negro); }
+
+/* Portada tipográfica para artículos sin foto (provisional hasta tener fotografías).
+   Un color de marca por pilar para que el archivo no sea monótono. Es decorativa (aria-hidden). */
+.cubierta {
+  --c-fondo: var(--gris-claro); --c-num: var(--azul); --c-texto: var(--negro);
+  position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-start; gap: 0.75rem;
+  padding: clamp(1rem, 3vw, 1.4rem); background: var(--c-fondo); color: var(--c-texto); overflow: hidden;
+}
+.cubierta[data-tono="sistema"] { --c-fondo: var(--azul); --c-num: var(--blanco); --c-texto: var(--blanco); }
+.cubierta[data-tono="comunicaciones"] { --c-fondo: var(--negro); --c-num: var(--naranja); --c-texto: var(--blanco); }
+.cubierta[data-tono="cultura-profesional"] { --c-fondo: var(--blanco); --c-num: var(--naranja-texto); box-shadow: inset 0 0 0 1px var(--linea); }
+.cubierta[data-tono="analisis"] { --c-fondo: var(--naranja); --c-num: var(--negro); }
+.cubierta__pilar { order: -1; display: flex; align-items: center; gap: 0.6rem; font-size: var(--t-etiqueta); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.cubierta__pilar::before { content: ""; width: 1.5rem; height: 3px; background: currentColor; }
+.cubierta__num {
+  position: absolute; right: -0.04em; bottom: -0.2em; font-size: clamp(6rem, 22vw, 9.5rem); font-weight: 800; line-height: 1;
+  color: var(--c-num); font-variant-numeric: tabular-nums; letter-spacing: -0.04em;
+  transition: transform 320ms var(--ease-out);
+}
+.cubierta__serie { position: relative; z-index: 1; align-self: flex-start; max-width: 70%; padding: 0.3rem 0.55rem; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; background: var(--blanco); color: var(--negro); }
+@media (hover: hover) and (pointer: fine) {
+  .tarjeta:hover .cubierta__num { transform: translateX(-6px); }
+}
+
+/* Ficha enlazada a LinkedIn */
+.ficha-linkedin { padding: clamp(1.5rem, 4vw, 2.25rem); background: var(--gris-claro); border-left: 4px solid var(--naranja); }
+.ficha-linkedin__etiqueta { margin: 0 0 0.75rem; font-size: var(--t-etiqueta); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--negro); }
+.prosa .ficha-linkedin__texto { margin: 0 0 1.5rem; }
+
+/* Serie de artículos */
+/* Sin índice ni serie: una sola columna de lectura */
+.articulo__cuerpo--solo .articulo__lateral { display: none !important; }
+@media (min-width: 1080px) { .articulo__cuerpo--solo { grid-template-columns: minmax(0, var(--lectura)); justify-content: start; } }
+.articulo__lateral { display: grid; gap: 2rem; align-content: start; }
+@media (min-width: 1080px) { .articulo__lateral { position: sticky; top: 100px; align-self: start; } .articulo__lateral .indice { position: static; } }
+.serie { border-top: 2px solid var(--azul); padding-top: 1rem; font-size: 0.9375rem; }
+.serie__etiqueta { margin: 0 0 0.35rem; font-size: var(--t-etiqueta); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--negro); }
+.serie__titulo { margin: 0 0 0.75rem; font-size: 1.125rem; font-weight: 800; line-height: 1.2; text-transform: uppercase; color: var(--azul); }
+.serie ol { margin: 0; padding: 0; list-style: none; counter-reset: s; border-left: 2px solid var(--linea); }
+.serie li { counter-increment: s; }
+.serie a { display: grid; grid-template-columns: 1.75rem 1fr; padding: 0.45rem 0 0.45rem 0.85rem; margin-left: -2px; border-left: 2px solid transparent; color: var(--azul); font-weight: 600; line-height: 1.35; text-decoration: none; }
+.serie a::before { content: counter(s); font-weight: 800; color: var(--negro); font-variant-numeric: tabular-nums; }
+.serie a:hover { text-decoration: underline; }
+.serie a[aria-current="page"] { border-left-color: var(--naranja); color: var(--negro); font-weight: 700; }
+
+/* Pilares de la portada: número de artículos */
+.pilar__cuenta { display: block; margin-top: 0.4rem; font-size: var(--t-aux); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--gris-medio); }
+.seccion--gris .pilar__cuenta { color: var(--negro); }
+
+/* Serie destacada: carril horizontal con desplazamiento por pasos en móvil */
+.seccion__texto { margin: 1rem 0 0; max-width: 56ch; font-size: var(--t-bajada); line-height: 1.5; }
+.carril {
+  list-style: none; margin: 0; padding: 0 0 0.75rem; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(15rem, 78%);
+  gap: 1px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; background: var(--linea); border-block: 2px solid var(--azul);
+}
+@media (min-width: 720px) { .carril { grid-auto-columns: minmax(15rem, 40%); } }
+@media (min-width: 1080px) {
+  .carril { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); overflow: visible; padding: 0; }
+  /* Si la última fila queda incompleta, la última entrega ocupa el hueco */
+  .carril__item:last-child:nth-child(4n + 3) { grid-column: span 2; }
+  .carril__item:last-child:nth-child(4n + 2) { grid-column: span 3; }
+}
+.carril__item { scroll-snap-align: start; background: var(--blanco); }
+.carril__item a { display: flex; flex-direction: column; gap: 0.75rem; height: 100%; padding: 1.5rem 1.25rem; text-decoration: none; color: inherit; transition: background-color 200ms ease; }
+.carril__num { font-size: 2rem; font-weight: 800; line-height: 1; color: var(--naranja-texto); font-variant-numeric: tabular-nums; }
+.carril__titulo { font-size: 1.0625rem; font-weight: 800; line-height: 1.25; color: var(--azul); }
+.carril__fecha { margin-top: auto; font-size: var(--t-aux); color: var(--gris-medio); }
+@media (hover: hover) and (pointer: fine) {
+  .carril__item a:hover { background: var(--gris-claro); }
+  .carril__item a:hover .carril__fecha { color: var(--negro); }
+  .carril__item a:hover .carril__titulo { text-decoration: underline; }
+}
+
+/* Quién escribe */
+.autor-bloque { display: grid; gap: 2rem; }
+@media (min-width: 880px) { .autor-bloque { grid-template-columns: 1fr 1.4fr; gap: 4rem; } }
+.autor-bloque__nombre { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; line-height: 1.1; text-transform: uppercase; color: var(--azul); }
+.autor-bloque__cargo { margin: 0.5rem 0 0; font-weight: 700; color: var(--negro); }
+.autor-bloque__resumen { margin: 1.25rem 0 0; max-width: 56ch; font-size: 1.0625rem; line-height: 1.6; }
+
+/* Barra de progreso de lectura: fina, naranja, pegada bajo la cabecera */
+.progreso { position: fixed; inset: 0 0 auto; z-index: 60; height: 3px; pointer-events: none; }
+.progreso span { display: block; height: 100%; background: var(--naranja); transform: scaleX(0); transform-origin: left; }
+
+/* Índice: apartado que se está leyendo */
+.indice a { transition: color 160ms ease; }
+.indice a[aria-current="true"] { color: var(--negro); }
+.indice a[aria-current="true"]::before { color: var(--naranja-texto); }
+
+/* Compartir */
+.compartir { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--linea); }
+.prosa .compartir__titulo { margin: 0 0 1rem; font-size: var(--t-etiqueta); letter-spacing: 0.12em; color: var(--negro); }
+.prosa .compartir__titulo::before { display: none; }
+.compartir__acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.compartir__aviso { min-height: 1.5em; margin: 0.75rem 0 0; font-size: var(--t-aux); font-weight: 600; color: var(--negro); }
+.boton--peque { min-height: 44px; padding: 0.6rem 1rem; font-size: 0.75rem; }
+
+/* Buscador del archivo */
+.buscador { display: grid; gap: 0.5rem; max-width: 32rem; margin-top: 2rem; }
+.buscador label { font-size: var(--t-etiqueta); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.buscador input {
+  min-height: 48px; padding: 0.7rem 1rem; font: 500 1rem/1.3 var(--fuente); color: var(--negro);
+  background: var(--blanco); border: 1.5px solid var(--negro); border-radius: 0;
+}
+.buscador input:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* ---------- Fotografías reales ---------- */
 .foto { width: 100%; height: 100%; object-fit: cover; }
