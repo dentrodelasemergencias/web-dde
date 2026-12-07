@@ -1,21 +1,56 @@
 ---
-// Banda azul de newsletter y redes (id="newsletter": destino del botón de la cabecera).
+// Banda de newsletter y redes (id="newsletter": destino del botón de la cabecera).
+// Las «últimas ediciones» salen de los propios artículos: al añadir una ficha nueva
+// en src/content/articulos/, la banda se actualiza sola en toda la web.
 import inicio from '../data/inicio.json';
 import sitio from '../data/sitio.json';
 import Pendiente from './Pendiente.astro';
+import { getArticulos, fechaCorta, url } from '../lib/util';
+
 const b = inicio.banda;
+const ediciones = (await getArticulos()).filter((a) => a.data.fecha).slice(0, 4);
 ---
 <section class="banda sobre-azul seccion" id="newsletter" aria-labelledby="t-newsletter">
-  <div class="contenedor">
-    <span class="divisor" aria-hidden="true"></span>
-    <h2 class="titular titular--h2" id="t-newsletter">{b.titulo}{' '}<br />{b.titulo2}</h2>
-    <p>{b.texto}</p>
-    <div class="banda__acciones">
-      {sitio.redes.newsletter
-        ? <a class="boton boton--acento" href={sitio.redes.newsletter} rel="noopener">Suscribirse a la newsletter <span class="flecha" aria-hidden="true">↗</span></a>
-        : <span class="boton boton--acento" aria-disabled="true">Newsletter <Pendiente texto="URL" /></span>}
-      <a class="boton boton--contorno-blanco" href={sitio.redes.linkedin} rel="noopener">Perfil de LinkedIn <span class="flecha" aria-hidden="true">↗</span></a>
-      <a class="boton boton--contorno-blanco" href={sitio.redes.instagram} rel="noopener">Instagram <span class="flecha" aria-hidden="true">↗</span></a>
+  <div class="contenedor banda__rejilla">
+    <div>
+      <span class="divisor" aria-hidden="true"></span>
+      <h2 class="titular titular--h2" id="t-newsletter">{b.titulo}{' '}<br />{b.clave}</h2>
+      <p>{b.texto}</p>
+      <div class="banda__acciones">
+        {sitio.redes.newsletter
+          ? <a class="boton boton--acento" href={sitio.redes.newsletter} rel="noopener">Suscribirse a la newsletter <span class="flecha" aria-hidden="true">↗</span></a>
+          : <span class="boton boton--acento" aria-disabled="true">Newsletter <Pendiente texto="URL" /></span>}
+      </div>
+      <ul class="canales" aria-label="Otros canales">
+        <li>
+          <a href={sitio.redes.instagram} rel="noopener">
+            <span class="canales__red">Instagram</span>
+            <span class="canales__texto">{b.instagram}</span>
+          </a>
+        </li>
+        <li>
+          <a href={sitio.redes.linkedin} rel="noopener">
+            <span class="canales__red">LinkedIn</span>
+            <span class="canales__texto">Perfil de {sitio.autor}.</span>
+          </a>
+        </li>
+      </ul>
     </div>
+
+    {ediciones.length > 0 && (
+      <div class="ediciones">
+        <h3 class="ediciones__titulo">{b.ultimas}</h3>
+        <ol>
+          {ediciones.map((a) => (
+            <li>
+              <a href={a.data.original ?? url(`/articulos/${a.id}/`)} rel={a.data.original ? 'noopener' : undefined}>
+                <time datetime={a.data.fecha!.toISOString()}>{fechaCorta(a.data.fecha!)}</time>
+                <span>{a.data.titulo}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    )}
   </div>
 </section>

@@ -1,0 +1,29 @@
+---
+// Trazo de la portada: un electrocardiograma que cruza la pantalla y termina en
+// ondas de comunicación, los dos elementos del isotipo. Se dibuja una sola vez al cargar.
+// Es decorativo (aria-hidden) y con movimiento reducido aparece ya dibujado.
+const W = 1440, H = 140, base = 92;
+let d = `M0 ${base}`;
+let x = 0;
+const latidos = [
+  [150, 0.55], [330, 0.8], [520, 1], [700, 0.7], [880, 0.9], [1060, 0.6],
+];
+for (const [inicio, k] of latidos) {
+  const a = 70 * k;
+  d += ` H${inicio} l10 -8 l10 8 h12 l6 ${Math.round(a * 0.18)} l9 ${Math.round(-a)} l9 ${Math.round(a * 1.25)} l6 ${Math.round(-a * 0.43)} h18 l12 -12 l12 12`;
+  x = inicio + 104;
+}
+d += ` H1250`;
+const ox = 1262, oy = base;
+---
+<div class="pulso" aria-hidden="true">
+  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMaxYMid slice">
+    <path class="pulso__trazo" d={d} pathLength="1" />
+    <g class="pulso__ondas">
+      <circle cx={ox} cy={oy} r="7" />
+      <path d={`M${ox + 22} ${oy - 24} a34 34 0 0 1 0 48`} />
+      <path d={`M${ox + 44} ${oy - 44} a62 62 0 0 1 0 88`} />
+      <path d={`M${ox + 66} ${oy - 62} a88 88 0 0 1 0 124`} />
+    </g>
+  </svg>
+</div>

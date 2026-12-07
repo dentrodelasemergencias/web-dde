@@ -1,18 +1,105 @@
 ---
-// Portada tipográfica de un artículo sin foto: la palabra clave del titular, en grande,
-// sobre el color de su pilar. Es decorativa (el titular real va aparte), por eso aria-hidden.
-import { getPilar, type Articulo } from '../lib/util';
+// Cubierta generativa para artículos sin foto.
+// Cada pilar tiene su propio motivo gráfico, tomado del lenguaje del sector:
+//   sistema → red de servicios conectados a un centro de coordinación
+//   dispositivos → plano de despliegue con perímetro y puntos de recurso
+//   comunicaciones → ondas de radio (como las del isotipo)
+//   cultura-profesional → trazo de electrocardiograma (como el del isotipo)
+//   analisis → cronograma de un incidente
+// La composición varía con el nombre del artículo (semilla), así que no hay dos iguales
+// y siempre sale la misma para el mismo artículo. Es decorativa: aria-hidden.
+import { getPilar } from '../lib/util';
 
-interface Props { articulo: Articulo; ancha?: boolean }
-const { articulo, ancha = false } = Astro.props;
-const d = articulo.data;
-const pilar = getPilar(d.pilar);
-const palabra = d.clave ?? pilar.corto;
+interface Props { pilar: string; semilla: string; serie?: string }
+const { pilar: idPilar, semilla, serie } = Astro.props;
+const pilar = getPilar(idPilar);
+
+// Generador pseudoaleatorio determinista (mulberry32) a partir del nombre del artículo
+let h = 1779033703;
+for (const c of semilla) h = Math.imul(h ^ c.charCodeAt(0), 3432918353), (h = (h << 13) | (h >>> 19));
+let s = h >>> 0;
+const rnd = () => {
+  s = (s + 0x6d2b79f5) | 0;
+  let t = Math.imul(s ^ (s >>> 15), 1 | s);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const entre = (a: number, b: number) => a + rnd() * (b - a);
+const r1 = (n: number) => Math.round(n * 10) / 10;
+
+const W = 320, H = 180;
+let motivo = '';
+
+if (idPilar === 'sistema') {
+  // Centro de coordinación + servicios conectados
+  const cx = entre(170, 240), cy = entre(80, 120);
+  const n = 6 + Math.floor(rnd() * 4);
+  const nodos = Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2 + entre(-0.3, 0.3);
+    const r = entre(48, 92);
+    return [r1(cx + Math.cos(a) * r * 1.35), r1(cy + Math.sin(a) * r * 0.8)];
+  });
+  motivo += nodos.map(([x, y]) => `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2"/>`).join('');
+  motivo += nodos.map(([x, y], i) => i % 3 === 0
+    ? `<line x1="${x}" y1="${y}" x2="${nodos[(i + 1) % n][0]}" y2="${nodos[(i + 1) % n][1]}" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="3 4"/>`
+    : '').join('');
+  motivo += nodos.map(([x, y]) => `<rect x="${x - 4}" y="${y - 4}" width="8" height="8" fill="currentColor"/>`).join('');
+  motivo += `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="14" fill="none" stroke="var(--naranja)" stroke-width="2"/><circle cx="${r1(cx)}" cy="${r1(cy)}" r="6" fill="var(--naranja)"/>`;
+} else if (idPilar === 'dispositivos') {
+  // Plano de despliegue: retícula, perímetro y recursos
+  for (let x = 16; x < W; x += 16) for (let y = 16; y < H; y += 16)
+    motivo += `<circle cx="${x}" cy="${y}" r=".9" fill="currentColor" fill-opacity=".35"/>`;
+  const pw = entre(120, 160), ph = entre(90, 120);
+  const px = entre(100, W - 20 - pw), py = entre(30, H - 16 - ph);
+  motivo += `<rect x="${r1(px)}" y="${r1(py)}" width="${r1(pw)}" height="${r1(ph)}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+  const n = 4 + Math.floor(rnd() * 4);
+  for (let i = 0; i < n; i++) {
+    const x = r1(entre(px + 10, px + pw - 10)), y = r1(entre(py + 10, py + ph - 10));
+    motivo += `<rect x="${x - 5}" y="${y - 5}" width="10" height="10" fill="currentColor"/>`;
+  }
+  const mx = r1(entre(px + 20, px + pw - 20)), my = r1(entre(py + 20, py + ph - 20));
+  motivo += `<path d="M${mx} ${my - 10} l9 16 h-18 z" fill="var(--naranja)"/>`;
+} else if (idPilar === 'comunicaciones') {
+  // Ondas de radio desde un repetidor
+  const ox = entre(200, 260), oy = entre(110, 150);
+  const n = 4 + Math.floor(rnd() * 3);
+  for (let i = 1; i <= n; i++) {
+    const r = i * entre(20, 26);
+    const op = (1 - i / (n + 1)).toFixed(2);
+    motivo += `<path d="M${r1(ox - r)} ${r1(oy)} A${r1(r)} ${r1(r)} 0 0 1 ${r1(ox + r)} ${r1(oy)}" fill="none" stroke="${i <= 2 ? 'var(--naranja)' : 'currentColor'}" stroke-opacity="${op}" stroke-width="${i <= 2 ? 3 : 1.6}" stroke-linecap="round"/>`;
+  }
+  motivo += `<path d="M${r1(ox)} ${r1(oy)} l-10 ${r1(H - oy)} M${r1(ox)} ${r1(oy)} l10 ${r1(H - oy)}" stroke="currentColor" stroke-width="2"/><circle cx="${r1(ox)}" cy="${r1(oy)}" r="5" fill="var(--naranja)"/>`;
+} else if (idPilar === 'cultura-profesional') {
+  // Trazo de electrocardiograma
+  const base = entre(105, 125);
+  const pausa = entre(28, 60); // tramo plano entre latidos (frecuencia)
+  let d = `M0 ${r1(base)}`;
+  let x = entre(10, 40);
+  d += ` H${r1(x)}`;
+  while (x < W) {
+    const a = entre(45, 70);
+    // onda P, complejo QRS y onda T (72 px de ancho)
+    d += ` l6 -6 l6 6 h8 l5 ${r1(a * 0.2)} l7 ${r1(-a)} l7 ${r1(a * 1.25)} l5 ${r1(-a * 0.45)} h12 l8 -9 l8 9 h${r1(pausa)}`;
+    x += 72 + pausa;
+  }
+  motivo += `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const fx = r1(entre(60, 260));
+  motivo += `<line x1="${fx}" y1="20" x2="${fx}" y2="${H - 20}" stroke="var(--naranja)" stroke-width="2"/>`;
+} else {
+  // Análisis: cronograma de un incidente (hitos sobre una línea de tiempo)
+  const y0 = entre(110, 130);
+  motivo += `<line x1="16" y1="${r1(y0)}" x2="${W - 16}" y2="${r1(y0)}" stroke="currentColor" stroke-width="2"/>`;
+  let x = 30;
+  while (x < W - 30) {
+    const alto = entre(18, 80);
+    motivo += `<line x1="${r1(x)}" y1="${r1(y0)}" x2="${r1(x)}" y2="${r1(y0 - alto)}" stroke="currentColor" stroke-width="1.5"/><rect x="${r1(x - 3.5)}" y="${r1(y0 - alto - 3.5)}" width="7" height="7" fill="currentColor"/>`;
+    x += entre(26, 52);
+  }
+  for (let t = 16; t < W - 10; t += 8) motivo += `<line x1="${t}" y1="${r1(y0 + 4)}" x2="${t}" y2="${r1(y0 + (t % 32 === 16 ? 12 : 8))}" stroke="currentColor" stroke-opacity=".6"/>`;
+}
 ---
-<div class:list={['cubierta', { 'cubierta--ancha': ancha }]} data-tono={pilar.id} aria-hidden="true">
-  <span class="cubierta__cabeza">
-    <span class="cubierta__pilar">{pilar.numero} · {pilar.corto}</span>
-    {d.serie && <span class="cubierta__serie">Serie</span>}
-  </span>
-  <span class="cubierta__palabra" style={`--n:${Math.max(6, ...palabra.split(/\s+/).map((w) => w.length))}`}>{palabra}</span>
+<div class="cubierta" data-tono={pilar.id} aria-hidden="true">
+  <svg class="cubierta__motivo" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" set:html={motivo} />
+  <span class="cubierta__pilar">{pilar.numero} · {pilar.corto}</span>
+  {serie && <span class="cubierta__serie">Serie · {serie}</span>}
 </div>

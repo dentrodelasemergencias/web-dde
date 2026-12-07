@@ -9,11 +9,13 @@ interface Props {
   tamano?: 'hero' | 'h1' | 'h2';
   id?: string;
   class?: string;
+  /** Nombre de transición entre páginas (el titular «viaja» desde la tarjeta). */
+  vt?: string;
 }
-const { texto, clave, nivel = 2, tamano = nivel === 1 ? 'h1' : 'h2', id, class: clase = '' } = Astro.props;
+const { texto, clave, nivel = 2, tamano = nivel === 1 ? 'h1' : 'h2', id, class: clase = '', vt } = Astro.props;
 const [antes, palabra, despues] = partirTitulo(texto, clave);
 const Etiqueta = `h${nivel}` as 'h1' | 'h2' | 'h3';
 ---
-<Etiqueta class:list={['titular', `titular--${tamano}`, clase]} id={id}>
+<Etiqueta class:list={['titular', `titular--${tamano}`, clase]} id={id} style={vt ? `view-transition-name: ${vt}` : undefined}>
   {antes}{palabra && <span class="clave">{palabra}</span>}{despues}
 </Etiqueta>

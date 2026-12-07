@@ -1,27 +1,31 @@
-﻿---
-// Tarjeta de artículo: miniatura 16:9, etiqueta de pilar, titular, bajada y fecha.
-// Si el artículo no tiene foto, se muestra una portada tipográfica con el número del pilar.
+---
+// Tarjeta de artículo: la portada publicada en Instagram (formato cartel 4:5), pilar, titular, bajada y fecha.
+// Si el artículo aún no tiene imagen, se muestra una cubierta generativa con el motivo del pilar.
 import { Image } from 'astro:assets';
 import Pendiente from './Pendiente.astro';
 import Cubierta from './Cubierta.astro';
 import { url, getPilar, fechaLarga, type Articulo } from '../lib/util';
 
-interface Props { articulo: Articulo; nivel?: 2 | 3; bajada?: boolean }
-const { articulo, nivel = 3, bajada = true } = Astro.props;
+interface Props { articulo: Articulo; nivel?: 2 | 3; bajada?: boolean; tamano?: 'normal' | 'destacada' | 'mini'; eager?: boolean }
+const { articulo, nivel = 3, bajada = true, tamano = 'normal', eager = false } = Astro.props;
 const d = articulo.data;
 const pilar = getPilar(d.pilar);
 const H = `h${nivel}` as 'h2' | 'h3';
+const anchos = tamano === 'destacada' ? [480, 720, 1080] : tamano === 'mini' ? [160, 320] : [360, 540, 720];
+const sizes = tamano === 'destacada' ? '(min-width: 1080px) 520px, 90vw' : tamano === 'mini' ? '120px' : '(min-width: 1080px) 380px, (min-width: 720px) 45vw, 90vw';
 ---
-<article class="tarjeta">
-  <div class="marco-16x9">
+<article class:list={['tarjeta', `tarjeta--${tamano}`]}>
+  <div class:list={['marco', d.imagen ? 'marco--cartel' : 'marco-16x9']} style={d.imagen ? `view-transition-name: p-${articulo.id}` : undefined}>
     {d.imagen
-      ? <Image class="foto" src={d.imagen} alt={d.alt ?? ''} widths={[480, 800, 1200]} sizes="(min-width: 1080px) 380px, (min-width: 720px) 45vw, 100vw" loading="lazy" />
-      : <Cubierta articulo={articulo} />}
+      ? <Image class="foto" src={d.imagen} alt={d.alt ?? ''} widths={anchos} sizes={sizes} loading={eager ? 'eager' : 'lazy'} />
+      : <Cubierta pilar={d.pilar} semilla={articulo.id} serie={d.serie} />}
   </div>
-  <span class="etiqueta">{pilar.nombre}{d.borrador && <span class="borrador">Borrador</span>}</span>
-  <H class="tarjeta__titulo"><a href={url(`/articulos/${articulo.id}/`)}>{d.titulo}</a></H>
-  {bajada && <p class="tarjeta__bajada">{d.bajada}</p>}
-  <p class="meta">
-    {d.fecha ? <time datetime={d.fecha.toISOString()}>{fechaLarga(d.fecha)}</time> : <Pendiente texto="fecha" />}
-  </p>
+  <div class="tarjeta__texto">
+    {tamano !== 'mini' && <span class="etiqueta">{pilar.nombre}{d.borrador && <span class="borrador">Borrador</span>}</span>}
+    <H class="tarjeta__titulo" style={`view-transition-name: t-${articulo.id}`}><a href={url(`/articulos/${articulo.id}/`)}>{d.titulo}</a></H>
+    {bajada && tamano !== 'mini' && <p class="tarjeta__bajada">{d.bajada}</p>}
+    <p class="meta">
+      {d.fecha ? <time datetime={d.fecha.toISOString()}>{fechaLarga(d.fecha)}</time> : <Pendiente texto="fecha" />}
+    </p>
+  </div>
 </article>
