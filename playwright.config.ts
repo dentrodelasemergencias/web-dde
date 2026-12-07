@@ -17,7 +17,7 @@ export default defineConfig({
     { name: 'escritorio-1440', use: { viewport: { width: 1440, height: 900 } } },
   ],
   webServer: {
-    command: `${astro} build --outDir .test-dist && ${astro} preview --outDir .test-dist --port 4330 --host 127.0.0.1`,
+    command: `${astro} build --outDir .test-dist && ${astro} preview --outDir .test-dist --port 4330 --host 127.0.0.1 --ignore-lock`,
     url: 'http://127.0.0.1:4330/',
     env: { BORRADORES: '1', ASTRO_TELEMETRY_DISABLED: '1' },
     reuseExistingServer: false,

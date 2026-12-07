@@ -64,7 +64,7 @@ La web convierte las fotos sola a formatos ligeros (WebP) y en varios tamaños. 
 
 **Texto alternativo (`alt`):** describe lo que se ve, para quien no puede ver la imagen. Ejemplo: «Ambulancias y personal sanitario junto a un puesto de mando durante una procesión».
 
-**Requisitos (manual de marca):** fotos reales y documentales, sin filtros fuertes ni marcas de agua. Que no aparezcan pacientes ni personas reconocibles sin su consentimiento, ni matrículas o datos sensibles legibles. Nada de fotos de banco de imágenes ni generadas con IA.
+**Requisitos (manual de marca):** fotos reales y documentales, sin filtros fuertes ni marcas de agua. Que no aparezcan pacientes ni personas reconocibles sin su consentimiento, ni matrículas o datos sensibles legibles. Nada de fotos de banco de imágenes.
 
 ---
 
