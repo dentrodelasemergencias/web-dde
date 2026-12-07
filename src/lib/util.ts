@@ -35,6 +35,8 @@ export { pilares };
 
 const formato = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
 export const fechaLarga = (d: Date) => formato.format(d);
+const formatoCorto = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' });
+export const fechaCorta = (d: Date) => formatoCorto.format(d).replace('.', '');
 
 /** Minutos de lectura (200 palabras por minuto). */
 export function minutosLectura(texto = ''): number {
