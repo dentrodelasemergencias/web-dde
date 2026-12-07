@@ -1,6 +1,10 @@
 ---
+// Portada. Las imágenes son las portadas publicadas en Instagram de cada artículo.
+// Momentos (skill design-taste-frontend, repartidos con moments.mjs): pinned-chapters en la serie
+// de Semana Santa y picture-develops en «Lo que hay detrás». El resto: entrada del hero y hover.
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import Pulso from '../components/Pulso.astro';
 import Tarjeta from '../components/Tarjeta.astro';
 import BandaRedes from '../components/BandaRedes.astro';
 import Titular from '../components/Titular.astro';
@@ -9,121 +13,122 @@ import sitio from '../data/sitio.json';
 import { getArticulos, pilares, url, foto, fechaLarga } from '../lib/util';
 
 const todos = await getArticulos();
-const [ultimo, ...resto] = todos;
-const ultimos = resto.slice(0, 3);
+const conImagen = todos.filter((a) => a.data.imagen);
+const [destacada, ...resto] = todos;
+const secundarias = resto.slice(0, 4);
+const detras = (inicio.portada.pila ?? []).map((id: string) => conImagen.find((a) => a.id === id)).filter(Boolean) as typeof conImagen;
+const pila = conImagen.length ? [conImagen[0], ...(detras.length ? detras : conImagen.slice(1, 3))].slice(0, 3) : [];
 const serie = todos
   .filter((a) => a.data.serie === inicio.serie.nombre)
   .sort((x, y) => (x.data.fecha?.getTime() ?? 0) - (y.data.fecha?.getTime() ?? 0));
+const capitulos = inicio.serie.capitulos
+  .map((id) => serie.find((a) => a.id === id))
+  .filter((a): a is NonNullable<typeof a> => !!a && !!a.data.imagen);
+// El muro empieza después de las cinco que ya salen en «Últimas ediciones», para no repetir portadas
+const muro = conImagen.filter((a) => a.data.instagram).slice(5, 13);
 const cuenta = (id: string) => todos.filter((a) => a.data.pilar === id).length;
 const af = sitio.autorFicha;
 const p = inicio.portada;
-const fotoPortada = foto(p.foto);
-const m = inicio.manifiesto;
-const palabras = m.texto.split(' ');
+const fotoDetras = foto(inicio.proyecto.foto);
 ---
 <Base>
-  <!-- Portada: titular de marca + el último artículo como pieza visual (sin foto inventada) -->
-  <section class:list={['portada', { 'portada--foto': fotoPortada }]} aria-labelledby="titular-portada">
-    {fotoPortada && (
-      <div class="portada__foto">
-        <Image class="foto" src={fotoPortada} alt={p.alt} widths={[768, 1280, 1920]} sizes="100vw" loading="eager" fetchpriority="high" />
-      </div>
-    )}
+  <!-- 1 · Hero: titular y la pila de las tres últimas portadas -->
+  <section class="portada" aria-labelledby="titular-portada">
     <div class="contenedor portada__rejilla">
-      <div class="portada__texto">
+      <div class="portada__contenido">
         <p class="antetitulo entra">{p.antetitulo}</p>
-        <h1 class="titular titular--hero entra entra--2" id="titular-portada">
-          {p.titular.map((linea) => <Fragment>{`${linea} `}<br /></Fragment>)}<span class="clave">{p.clave}</span>
+        <h1 class="titular titular--hero" id="titular-portada">
+          {p.titular.map((linea, i) => <Fragment><span class="revela" style={`--i:${i}`}>{linea}</span>{' '}</Fragment>)}<span class="revela clave" style={`--i:${p.titular.length}`}>{p.clave}</span>
         </h1>
         <p class="bajada entra entra--3">{p.bajada}</p>
         <div class="portada__acciones entra entra--3">
-          <a class="boton" href={url('/articulos/')}>Leer los artículos <span class="flecha" aria-hidden="true">→</span></a>
-          <a class="boton boton--secundario" href={url('/proyecto/')}>Qué es DDE</a>
+          <a class="boton" href={url('/articulos/')}>Leer los artículos</a>
+          <a class="boton boton--secundario" href={sitio.redes.newsletter} rel="noopener">Suscribirse a la newsletter</a>
         </div>
-        <ul class="portada__datos entra entra--4" aria-label="El proyecto en cifras">
-          <li><strong>{todos.length}</strong> artículos publicados</li>
-          <li><strong>{String(pilares.length).padStart(2, '0')}</strong> pilares editoriales</li>
-          <li><strong>Quincenal</strong> newsletter en LinkedIn</li>
-        </ul>
+        {destacada && (
+          <p class="portada__ultima entra entra--4">
+            <span class="portada__ultima-txt"><span class="edicion__punto" aria-hidden="true"></span> Última edición: <a href={url(`/articulos/${destacada.id}/`)}>{destacada.data.titulo}</a></span>
+            <span class="portada__proxima">Próxima: <span data-proxima>{inicio.newsletter.cadencia}</span></span>
+          </p>
+        )}
       </div>
-      {ultimo && (
-        <div class="portada__destacado entra entra--3">
-          <p class="portada__etiqueta"><span class="punto" aria-hidden="true"></span>Último artículo</p>
-          <Tarjeta articulo={ultimo} nivel={2} />
+
+      {pila.length > 0 && (
+        <div class="pila" aria-hidden="true">
+          {pila.map((a, i) => (
+            <a class="pila__cartel" href={url(`/articulos/${a.id}/`)} tabindex="-1" style={`--n:${i}`}>
+              <Image class="foto" src={a.data.imagen!} alt="" widths={[360, 540, 720]} sizes="(min-width: 1080px) 420px, 70vw" loading="eager" fetchpriority={i === 0 ? 'high' : 'auto'} />
+            </a>
+          ))}
         </div>
       )}
     </div>
+    <Pulso />
   </section>
 
-  {ultimos.length > 0 && (
-    <section class="seccion seccion--gris" aria-labelledby="t-ultimos">
-      <div class="contenedor">
-        <div class="seccion__cabeza">
-          <div>
-            <span class="divisor" aria-hidden="true"></span>
-            <h2 class="titular titular--h2" id="t-ultimos">{inicio.ultimos.titulo} <span class="clave">{inicio.ultimos.clave}</span></h2>
-          </div>
-          <a class="enlace-flecha" href={url('/articulos/')}>Ver los {todos.length} artículos <span class="flecha" aria-hidden="true">→</span></a>
-        </div>
-        <ul class="rejilla rejilla--3">{ultimos.map((a) => <li><Tarjeta articulo={a} /></li>)}</ul>
-      </div>
-    </section>
-  )}
-
-  <!-- Momento tipográfico: la declaración del proyecto se va «leyendo» al desplazarse -->
-  <section class="seccion manifiesto" id="proyecto" aria-labelledby="t-proyecto">
+  <!-- 2 · Últimas ediciones: la principal grande y cuatro secundarias -->
+  <section class="seccion" aria-labelledby="t-ultimos">
     <div class="contenedor">
-      <h2 class="antetitulo" id="t-proyecto">{m.antetitulo}</h2>
-      <p class="manifiesto__texto" data-lectura>
-        {palabras.map((w, i) => <Fragment><span class="manifiesto__palabra">{w}</span>{i < palabras.length - 1 ? ' ' : ''}</Fragment>)}
-      </p>
-      <div class="manifiesto__pie">
-        <p>{inicio.proyecto.parrafos[2]}</p>
-        <ul class="proyecto__lista">
-          {inicio.proyecto.noEs.map((t) => <li>{t}</li>)}
-        </ul>
+      <div class="seccion__cabeza">
+        <div>
+          <span class="divisor" aria-hidden="true"></span>
+          <h2 class="titular titular--h2" id="t-ultimos">{inicio.ultimos.titulo} <span class="clave">{inicio.ultimos.clave}</span></h2>
+        </div>
+        <a class="enlace-flecha" href={url('/articulos/')}>Ver los {todos.length} artículos</a>
       </div>
-      <p class="manifiesto__accion"><a class="enlace-flecha" href={url('/proyecto/')}>Conocer el proyecto <span class="flecha" aria-hidden="true">→</span></a></p>
+      {destacada
+        ? (
+          <div class="portada-revista">
+            <Tarjeta articulo={destacada} tamano="destacada" />
+            <ul class="portada-revista__lista">
+              {secundarias.map((a) => <li><Tarjeta articulo={a} tamano="mini" bajada={false} /></li>)}
+            </ul>
+          </div>
+        )
+        : <div class="vacio"><p>{inicio.ultimos.vacio}</p></div>}
     </div>
   </section>
 
-  {serie.length > 1 && (
-    <section class="seccion seccion--gris" aria-labelledby="t-serie-destacada">
-      <div class="contenedor">
-        <div class="seccion__cabeza">
+  <!-- 3 · Serie de Semana Santa (momento: pinned-chapters) -->
+  {capitulos.length >= 2 && (
+    <section class="seccion seccion--serie" data-moment="pinned-chapters" aria-labelledby="t-serie-destacada">
+      <div class="contenedor mo-pc__grid">
+        <div class="mo-pc__text">
           <div>
             <p class="antetitulo">{inicio.serie.antetitulo} · {serie.length} entregas</p>
             <Titular texto={inicio.serie.nombre} clave={inicio.serie.clave} nivel={2} id="t-serie-destacada" />
             <p class="seccion__texto">{inicio.serie.texto}</p>
           </div>
+          <ol class="mo-pc__steps">
+            {capitulos.map((a) => (
+              <li class="mo-pc__step">
+                <h3><a href={url(`/articulos/${a.id}/`)}>{a.data.titulo}</a></h3>
+                <p>{a.data.bajada}</p>
+                <figure class="mo-pc__visual">
+                  <Image src={a.data.imagen!} alt={a.data.alt ?? ''} widths={[480, 800, 1200]} sizes="(min-width: 1024px) 50vw, 90vw" loading="lazy" />
+                </figure>
+              </li>
+            ))}
+          </ol>
+          <a class="enlace-flecha" href={url(`/articulos/${serie[0].id}/`)}>Leer la serie desde el principio</a>
         </div>
-        <ol class="carril" aria-label={`Entregas de la serie ${inicio.serie.nombre}`}>
-          {serie.map((a, i) => (
-            <li class="carril__item">
-              <a href={url(`/articulos/${a.id}/`)}>
-                <span class="carril__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                <span class="carril__titulo">{a.data.titulo}</span>
-                {a.data.fecha && <time class="carril__fecha" datetime={a.data.fecha.toISOString()}>{fechaLarga(a.data.fecha)}</time>}
-              </a>
-            </li>
-          ))}
-        </ol>
+        <div class="mo-pc__visuals marco-serie"></div>
       </div>
     </section>
   )}
 
-  <section class="seccion" id="pilares" aria-labelledby="t-pilares">
+  <!-- 4 · Pilares -->
+  <section class="seccion seccion--gris" id="pilares" aria-labelledby="t-pilares">
     <div class="contenedor">
       <div class="seccion__cabeza">
         <div>
           <span class="divisor" aria-hidden="true"></span>
           <h2 class="titular titular--h2" id="t-pilares">{inicio.pilares.titulo} <span class="clave">{inicio.pilares.clave}</span>{' '}<br />{inicio.pilares.titulo2}</h2>
         </div>
-        <a class="enlace-flecha" href={url('/pilares/')}>Ver los pilares <span class="flecha" aria-hidden="true">→</span></a>
       </div>
       <ol class="pilares">
         {pilares.map((pl) => (
-          <li class="pilar" data-tono={pl.id}>
+          <li class="pilar">
             <a href={url(`/pilares/${pl.id}/`)}>
               <span class="pilar__num" aria-hidden="true">{pl.numero}</span>
               <span class="pilar__nombre">{pl.nombre}<span class="pilar__cuenta">{cuenta(pl.id) === 1 ? '1 artículo' : `${cuenta(pl.id)} artículos`}</span></span>
@@ -136,6 +141,29 @@ const palabras = m.texto.split(' ');
     </div>
   </section>
 
+  <!-- 5 · Lo que hay detrás (momento: picture-develops) -->
+  <section class="seccion" id="proyecto" aria-labelledby="t-proyecto">
+    <div class="contenedor detras">
+      {fotoDetras && (
+        <figure class="detras__foto" data-moment="picture-develops">
+          <Image src={fotoDetras} alt={inicio.proyecto.alt} widths={[720, 1080]} sizes="(min-width: 960px) 50vw, 100vw" loading="lazy" />
+        </figure>
+      )}
+      <div class="detras__texto">
+        <span class="divisor" aria-hidden="true"></span>
+        <h2 class="titular titular--h2" id="t-proyecto">{inicio.proyecto.titulo} <span class="clave">{inicio.proyecto.clave}</span> {inicio.proyecto.titulo2}</h2>
+        <div class="proyecto__texto">
+          {inicio.proyecto.parrafos.map((t) => <p set:html={t} />)}
+          <ul class="proyecto__lista">
+            {inicio.proyecto.noEs.map((t) => <li>{t}</li>)}
+          </ul>
+          <p class="detras__enlace"><a class="enlace-flecha" href={url('/proyecto/')}>Conocer el proyecto</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · Quién escribe -->
   <section class="seccion seccion--gris" aria-labelledby="t-autor">
     <div class="contenedor autor-bloque">
       <div>
@@ -147,36 +175,57 @@ const palabras = m.texto.split(' ');
         <p class="autor-bloque__cargo">{af.cargo} · {af.lugar}</p>
         <p class="autor-bloque__resumen">{af.resumen}</p>
         <div class="banda__acciones">
-          <a class="boton" href={url('/autor/')}>Conocer al autor <span class="flecha" aria-hidden="true">→</span></a>
+          <a class="boton" href={url('/autor/')}>Conocer al autor</a>
           <a class="boton boton--secundario" href={sitio.redes.linkedin} rel="noopener">LinkedIn <span class="flecha" aria-hidden="true">↗</span></a>
         </div>
       </div>
     </div>
   </section>
 
+  <!-- 7 · Instagram: las últimas portadas, enlazadas a cada publicación -->
+  {muro.length > 0 && (
+    <section class="seccion" aria-labelledby="t-instagram">
+      <div class="contenedor">
+        <div class="seccion__cabeza">
+          <div>
+            <span class="divisor" aria-hidden="true"></span>
+            <h2 class="titular titular--h2" id="t-instagram">{inicio.instagram.titulo} <span class="clave">{inicio.instagram.clave}</span></h2>
+            <p class="seccion__texto">{inicio.instagram.texto}</p>
+          </div>
+          <a class="boton boton--secundario" href={sitio.redes.instagram} rel="noopener">Seguir @dentrodelasemergencias <span class="flecha" aria-hidden="true">↗</span></a>
+        </div>
+        <ul class="muro">
+          {muro.map((a) => (
+            <li>
+              <a href={a.data.instagram} rel="noopener" aria-label={`${a.data.titulo}, en Instagram`}>
+                <Image class="foto" src={a.data.imagen!} alt="" widths={[300, 480]} sizes="(min-width: 1080px) 300px, 45vw" loading="lazy" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
   <BandaRedes />
 </Base>
 
 <script>
-  // Momento del manifiesto: las palabras pasan de gris a azul según se avanza por la sección.
-  // Con movimiento reducido, el texto aparece completo desde el principio.
-  const texto = document.querySelector<HTMLElement>('[data-lectura]');
-  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (texto && !reducido) {
-    const palabras = [...texto.querySelectorAll<HTMLElement>('.manifiesto__palabra')];
-    texto.classList.add('manifiesto__texto--vivo');
-    let pendiente = false;
-    const pintar = () => {
-      pendiente = false;
-      const r = texto.getBoundingClientRect();
-      const vh = window.innerHeight;
-      // 0 cuando el texto asoma por abajo, 1 cuando su final llega al 40 % superior de la pantalla
-      const p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.45)));
-      const n = Math.round(p * palabras.length);
-      palabras.forEach((w, i) => w.classList.toggle('leida', i < n));
-    };
-    addEventListener('scroll', () => { if (!pendiente) { pendiente = true; requestAnimationFrame(pintar); } }, { passive: true });
-    addEventListener('resize', pintar);
-    pintar();
+  // «Próxima edición»: el domingo siguiente a las 20:30, hora peninsular (Europe/Madrid).
+  const el = document.querySelector('[data-proxima]');
+  if (el) {
+    const zona = 'Europe/Madrid';
+    const ahora = new Date();
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: zona, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(ahora).map((q) => [q.type, q.value]));
+    const dias = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday);
+    const minutos = Number(p.hour) * 60 + Number(p.minute);
+    let faltan = (7 - dias) % 7;
+    if (faltan === 0 && minutos >= 20 * 60 + 30) faltan = 7;
+    const dia = new Date(ahora.getTime() + faltan * 86400000);
+    const f = Object.fromEntries(new Intl.DateTimeFormat('es-ES', { timeZone: zona, day: 'numeric', month: 'short' }).formatToParts(dia).map((q) => [q.type, q.value]));
+    el.textContent = faltan === 0 ? 'hoy, 20:30' : faltan === 1 ? 'mañana, 20:30' : `domingo ${f.day} ${f.month.replace('.', '')}, 20:30`;
   }
 </script>
+
+<!-- Momentos de la skill (moments.js carga el CSS y el JS de cada uno). Sin JS o con movimiento reducido se ven en reposo. -->
+<script is:inline type="module" src={url('/moments/moments.js')}></script>
