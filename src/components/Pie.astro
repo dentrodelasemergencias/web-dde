@@ -52,6 +52,7 @@ const redes = [
         <a href={url('/aviso-legal/')}>Aviso legal</a>{' · '}
         <a href={url('/privacidad/')}>Privacidad</a>{' · '}
         <a href={url('/cookies/')}>Cookies</a>
+        {sitio.panel && <>{' · '}<a href={sitio.panel} rel="nofollow">Acceso profesional</a></>}
       </span>
     </div>
   </div>
