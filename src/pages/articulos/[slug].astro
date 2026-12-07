@@ -1,6 +1,7 @@
 ---
 import { Image, getImage } from 'astro:assets';
 import { render } from 'astro:content';
+import Cartel from '../../components/Cartel.astro';
 import Base from '../../layouts/Base.astro';
 import Titular from '../../components/Titular.astro';
 import Tarjeta from '../../components/Tarjeta.astro';
@@ -66,7 +67,7 @@ const jsonLd = {
         </div>
         {d.imagen && (
           <figure class="articulo__poster" style={`view-transition-name: p-${articulo.id}`}>
-            <Image class="foto" src={d.imagen} alt={d.alt ?? ''} widths={[400, 720, 1080]} sizes="(min-width: 1080px) 400px, 90vw" loading="eager" fetchpriority="high" />
+            <Cartel src={d.imagen} alt={d.alt ?? ''} widths={[400, 720, 1080]} sizes="(min-width: 1080px) 384px, 90vw" loading="eager" fetchpriority="high" />
           </figure>
         )}
       </div>

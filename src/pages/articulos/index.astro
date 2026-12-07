@@ -33,7 +33,7 @@ const articulos = await getArticulos();
       </p>
       {articulos.length > 0 && (
         <ul class="rejilla rejilla--3 rejilla--4">
-          {articulos.map((a) => <li data-pilar={a.data.pilar} data-texto={`${a.data.titulo} ${a.data.bajada} ${a.data.clave ?? ''}`}><Tarjeta articulo={a} nivel={2} /></li>)}
+          {articulos.map((a, i) => <li data-pilar={a.data.pilar} data-texto={`${a.data.titulo} ${a.data.bajada} ${a.data.clave ?? ''}`}><Tarjeta articulo={a} nivel={2} eager={i < 4} /></li>)}
         </ul>
       )}
       <div class="vacio" id="archivo-vacio" hidden={articulos.length > 0}>
