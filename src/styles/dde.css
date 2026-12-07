@@ -925,3 +925,38 @@ main .seccion--serie[data-moment].is-live .mo-pc__grid { align-items: center; }
 .seccion--serie .mo-pc__visual { margin: 0; }
 .pila__cartel { left: calc(var(--n) * 12%); top: calc(var(--n) * 3.5%); }
 @media (max-width: 719px) { .pila { width: min(78%, 17rem); margin-top: 0; } }
+
+
+/* =========================================================
+   MEJORAS 3.1 (7/12/2026)
+   ========================================================= */
+
+/* Portadas horizontales completas sobre su propia versión desenfocada (componente Cartel) */
+.muro a, .articulo__poster, .mosaico a { position: relative; }
+.cartel__fondo {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  filter: blur(18px) saturate(1.1) brightness(0.9); transform: scale(1.2);
+}
+.cartel__completa { position: relative; z-index: 1; object-fit: contain !important; object-position: center !important; }
+@media (hover: hover) and (pointer: fine) {
+  .tarjeta:hover .marco .cartel__completa, .muro a:hover .cartel__completa { transform: scale(1.03); }
+}
+
+/* Archivo en móvil: dos columnas compactas (pasa de ~19 600 px a menos de la mitad) */
+@media (max-width: 719px) {
+  .rejilla--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 0.875rem; }
+  .rejilla--4 .tarjeta { gap: 0.6rem; }
+  .rejilla--4 .tarjeta__texto { gap: 0.35rem; }
+  .rejilla--4 .etiqueta, .rejilla--4 .tarjeta__bajada { display: none; }
+  .rejilla--4 .tarjeta__titulo { font-size: 0.9375rem; line-height: 1.25; }
+  .rejilla--4 .meta { font-size: 0.75rem; }
+}
+
+/* «Qué es DDE»: el proyecto contado con sus portadas */
+.mosaico { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.5rem, 1vw, 0.875rem); }
+@media (min-width: 880px) { .mosaico { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.mosaico a { display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--gris-claro); }
+.mosaico .foto { width: 100%; height: 100%; object-fit: cover; object-position: center top; transition: transform 420ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .mosaico a:hover .foto { transform: scale(1.03); } }
+.mosaico-seccion { padding-block: clamp(2rem, 5vw, 3.5rem) 0; }
+.mosaico-seccion__pie { margin: 1rem 0 0; font-size: var(--t-aux); color: var(--gris-medio); }
