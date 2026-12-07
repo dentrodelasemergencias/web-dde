@@ -37,7 +37,8 @@ Desde el enlace «Acceso profesional» del pie se accede a un panel de coordinac
 - **Datos operativos:** recursos, incidencias, situación táctica en el mapa, flota y registro de actividad del dispositivo.
 - **Asistencias:** el panel registra las atenciones **sin filiación**. No se recogen nombre, DNI, número de historia clínica ni otros datos que identifiquen al paciente: cada asistencia se identifica solo por el número de su tarjeta de triaje, con la prioridad, la hora y el destino. <span class="pendiente">[PENDIENTE: revisar con un profesional si, aun sin filiación, estos datos requieren medidas adicionales]</span>
 - **Proveedor del servicio:** los datos del panel se guardan en Supabase (Supabase, Inc.), que actúa como encargado del tratamiento. <span class="pendiente">[PENDIENTE: región de alojamiento del proyecto y contrato de encargo (DPA) aceptado]</span>
-- **Mapa:** el mapa del panel descarga las teselas de OpenStreetMap, por lo que su servidor recibe la dirección IP de quien usa el panel. Las librerías y la tipografía del panel se sirven desde el propio panel.
+- **Mapa y direcciones:** el mapa del panel descarga las teselas de OpenStreetMap, y al localizar una dirección el texto buscado (o el punto marcado) se envía al buscador de direcciones de OpenStreetMap (Nominatim). En ambos casos sus servidores reciben además la dirección IP de quien usa el panel. Las librerías y la tipografía del panel se sirven desde el propio panel.
+- **App de unidades:** los recursos de calle pueden compartir su posición GPS mientras la app está abierta e intercambiar mensajes con la sala. La posición y los mensajes se guardan en el registro del dispositivo.
 - **Conservación:** <span class="pendiente">[PENDIENTE: plazo de conservación de los datos de cada dispositivo]</span>
 
 ## Tus derechos
