@@ -207,7 +207,11 @@ a:hover { text-decoration-thickness: 2px; }
   }
   .nav a[aria-current="page"]::after { transform: scaleX(1); background: var(--naranja); }
   .nav .boton { min-height: 42px; padding: 0.6rem 1.1rem; font-size: 0.8125rem; }
+  /* Newsletter y Panel operativo, juntos como grupo de acciones */
+  .nav li:has(> .boton) + li:has(> .boton) { margin-left: -1.25rem; }
 }
+@media (min-width: 960px) { .nav a { white-space: nowrap; } }
+@media (min-width: 960px) and (max-width: 1139px) { .nav__largo { display: none; } .nav ul { gap: 1rem; } .nav .boton { padding: 0.6rem 0.75rem; } .nav li:has(> .boton) + li:has(> .boton) { margin-left: -0.5rem; } }
 @media (min-width: 960px) and (hover: hover) and (pointer: fine) {
   .nav a:not(.boton):hover::after { transform: scaleX(1); }
 }
