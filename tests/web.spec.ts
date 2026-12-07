@@ -44,6 +44,11 @@ for (const p of PAGINAS) {
     const anchoExtra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(anchoExtra, 'scroll horizontal').toBeLessThanOrEqual(0);
 
+    // Espera a que terminen las animaciones de entrada (las infinitas no cuentan): axe mide colores reales
+    await page.evaluate(() => Promise.all(document.getAnimations()
+      .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+      .map((a) => a.finished.catch(() => null))));
+
     // WCAG 2.2 AA con axe
     const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     const resumen = axe.violations.map((v) => `${v.id} (${v.nodes.length}): ${v.help}\n   ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join('\n   ')}`);
