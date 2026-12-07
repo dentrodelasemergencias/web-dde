@@ -659,3 +659,269 @@ a:hover { text-decoration-thickness: 2px; }
   .boton:active, .filtro:active, .menu-boton:active { transform: none; }
   .punto::after { animation: none; opacity: 0; }
 }
+
+
+/* =========================================================
+   REDISEÑO 2.0 (diciembre 2026)
+   Un único momento de movimiento orquestado en la portada (titular + trazo),
+   cubiertas generativas por pilar y transiciones entre páginas.
+   ========================================================= */
+
+/* ---------- Portada ---------- */
+.portada { min-height: auto; display: block; padding-bottom: clamp(6.5rem, 15vw, 12rem); }
+.portada::before { display: none; }
+.portada__foto + .portada__rejilla { position: relative; }
+.portada__rejilla { display: grid; gap: clamp(2.5rem, 5vw, 4rem); align-items: end; padding-top: clamp(2.5rem, 8vw, 6rem); }
+.portada__contenido { padding: 0; }
+@media (min-width: 1080px) {
+  .portada { min-height: min(88svh, 900px); display: flex; flex-direction: column; justify-content: center; }
+  .portada__rejilla { grid-template-columns: minmax(0, 1fr) 22.5rem; }
+}
+
+/* Titular: cada línea emerge de su propia máscara */
+.titular--hero .revela { display: block; }
+.titular--hero .revela.clave { display: block; }
+.revela { animation: revela 820ms var(--ease-out) both; animation-delay: calc(120ms + var(--i, 0) * 90ms); }
+@keyframes revela {
+  from { clip-path: inset(0 0 100% 0); transform: translateY(0.35em); }
+  to   { clip-path: inset(-0.1em -0.1em -0.15em -0.1em); transform: none; }
+}
+.portada .entra--3 { animation-delay: 160ms; }
+
+/* Trazo ECG → ondas de comunicación */
+.pulso { position: absolute; left: 0; right: 0; bottom: clamp(0.5rem, 2vw, 1.5rem); height: clamp(72px, 10vw, 140px); pointer-events: none; z-index: -1; }
+.pulso svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.pulso__trazo {
+  fill: none; stroke: var(--azul); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: traza 2100ms var(--ease-in-out) 350ms forwards;
+}
+@keyframes traza { to { stroke-dashoffset: 0; } }
+.pulso__ondas circle { fill: var(--naranja); }
+.pulso__ondas path { fill: none; stroke: var(--naranja); stroke-width: 6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.pulso__ondas > * { opacity: 0; animation: onda 900ms var(--ease-out) forwards; }
+.pulso__ondas > :nth-child(1) { animation-delay: 2350ms; }
+.pulso__ondas > :nth-child(2) { animation-delay: 2480ms; }
+.pulso__ondas > :nth-child(3) { animation-delay: 2600ms; }
+.pulso__ondas > :nth-child(4) { animation-delay: 2720ms; }
+@keyframes onda { 0% { opacity: 0; } 35% { opacity: 1; } 100% { opacity: 1; } }
+
+/* Panel «Última edición» */
+.edicion {
+  position: relative; padding: clamp(1.5rem, 3vw, 2rem); background: var(--azul); color: var(--blanco);
+  animation: entra 640ms var(--ease-out) 560ms both;
+}
+.edicion::before { content: ""; position: absolute; left: 0; top: 0; width: 3.5rem; height: 4px; background: var(--naranja); }
+.edicion__estado { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 1rem; font-size: var(--t-aux); font-weight: 600; }
+.edicion__punto { position: relative; width: 10px; height: 10px; border-radius: 50%; background: var(--naranja); flex: none; }
+.edicion__punto::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--naranja);
+  animation: latido 2400ms var(--ease-out) 3000ms infinite;
+}
+@keyframes latido { 0% { transform: scale(1); opacity: 0.9; } 70%, 100% { transform: scale(2.6); opacity: 0; } }
+.edicion__titulo { margin: 0; font-size: clamp(1.25rem, 2vw, 1.4rem); font-weight: 800; line-height: 1.2; text-wrap: balance; }
+.edicion__titulo a { color: var(--blanco); text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size 260ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .edicion__titulo a:hover { background-size: 100% 2px; } }
+.edicion__fecha { margin: 0.75rem 0 0; font-size: var(--t-aux); }
+.edicion__datos { display: grid; grid-template-columns: auto 1fr; gap: 1.25rem; margin: 1.5rem 0; padding-top: 1.25rem; border-top: 1px solid rgba(255,255,255,0.3); }
+.edicion__datos dt { font-size: 0.75rem; font-weight: 600; }
+.edicion__datos dd { margin: 0.25rem 0 0; font-size: 1.0625rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.edicion__cta { width: 100%; }
+
+/* ---------- Cubiertas generativas ---------- */
+.cubierta { --c-fondo: var(--gris-claro); --c-texto: var(--azul); color: var(--c-texto); padding: 0; }
+.cubierta[data-tono="sistema"] { --c-fondo: var(--azul); --c-texto: var(--blanco); }
+.cubierta[data-tono="dispositivos"] { --c-fondo: var(--gris-claro); --c-texto: var(--azul); }
+.cubierta[data-tono="comunicaciones"] { --c-fondo: var(--negro); --c-texto: var(--blanco); }
+.cubierta[data-tono="cultura-profesional"] { --c-fondo: var(--blanco); --c-texto: var(--azul); }
+.cubierta[data-tono="analisis"] { --c-fondo: var(--naranja); --c-texto: var(--negro); }
+.cubierta__motivo { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform 420ms var(--ease-out); transform-origin: 70% 60%; }
+.cubierta__pilar {
+  position: absolute; left: clamp(0.85rem, 2.5vw, 1.1rem); top: clamp(0.85rem, 2.5vw, 1.1rem); z-index: 1;
+  padding: 0.3rem 0.55rem; background: var(--c-fondo); color: var(--c-texto);
+  font-size: 0.6875rem; letter-spacing: 0.1em;
+}
+.cubierta__pilar::before { display: none; }
+.cubierta__serie { position: absolute; left: clamp(0.85rem, 2.5vw, 1.1rem); bottom: clamp(0.85rem, 2.5vw, 1.1rem); z-index: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .tarjeta:hover .cubierta__motivo { transform: scale(1.04); }
+  .tarjeta:hover .marco-16x9 { transform: none; }
+}
+
+/* ---------- Banda newsletter ---------- */
+.banda__rejilla { display: grid; gap: 3rem; }
+@media (min-width: 960px) { .banda__rejilla { grid-template-columns: 1.1fr 1fr; gap: 5rem; align-items: start; } }
+.canales { list-style: none; margin: 2.5rem 0 0; padding: 0; display: grid; gap: 1px; background: rgba(255,255,255,0.3); border-block: 1px solid rgba(255,255,255,0.3); max-width: 34rem; }
+.canales li { background: var(--azul); }
+.canales a { display: grid; gap: 0.15rem; padding: 1rem 2rem 1rem 0; position: relative; text-decoration: none; }
+.canales a::after { content: "↗"; position: absolute; right: 0.25rem; top: 50%; translate: 0 -50%; font-weight: 700; transition: transform 200ms var(--ease-out); }
+.canales__red { font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.9375rem; }
+.canales__texto { font-size: 0.9375rem; }
+.banda .canales__texto { margin: 0; }
+@media (hover: hover) and (pointer: fine) { .canales a:hover::after { transform: translate(3px, -3px); } .canales a:hover .canales__red { text-decoration: underline; } }
+
+.ediciones__titulo { margin: 0 0 1rem; font-size: var(--t-aux); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.ediciones ol { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--blanco); }
+.ediciones li { border-bottom: 1px solid rgba(255,255,255,0.3); }
+.ediciones a { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1rem; padding: 1.1rem 0; text-decoration: none; align-items: baseline; transition: background-color 200ms ease, padding 0ms; }
+.ediciones time { font-size: var(--t-aux); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ediciones span { font-weight: 700; line-height: 1.3; }
+@media (hover: hover) and (pointer: fine) { .ediciones a:hover span { text-decoration: underline; } }
+
+/* ---------- Transiciones entre páginas (navegadores compatibles) ---------- */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; }
+::view-transition-group(*) { animation-duration: 420ms; animation-timing-function: var(--ease-out); }
+.cabecera { view-transition-name: cabecera; }
+
+/* ---------- Movimiento reducido (rediseño) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .revela { animation: fade 240ms ease both; }
+  .pulso__trazo { animation: none; stroke-dashoffset: 0; }
+  .pulso__ondas > * { animation: none; opacity: 1; }
+  .edicion { animation: fade 240ms ease both; }
+  .edicion__punto::after { animation: none; }
+  .cubierta__motivo { transition: none; }
+  @view-transition { navigation: none; }
+}
+
+
+/* =========================================================
+   REDISEÑO 3.0: las portadas reales de Instagram mandan
+   Skill design-taste-frontend (fotografías reales, entrada del hero, dos momentos, hover discreto)
+   + guías de interfaz de Vercel (foco visible, sin transition: all, dimensiones explícitas).
+   ========================================================= */
+
+/* Variables que esperan los momentos de la skill, mapeadas a la marca */
+:root {
+  --s-2: 0.5rem; --s-3: 0.75rem; --s-4: 1rem; --s-5: 1.5rem; --s-6: 2rem; --s-7: 3rem; --s-8: 4rem;
+  --line: var(--linea); --ink: var(--negro); --muted: var(--gris-medio); --accent: var(--naranja);
+  --gutter: clamp(1.5rem, 4vw, 4rem); --font-text: var(--fuente); --t-lead: 1.125rem;
+  --surface: var(--gris-claro); --ground-bg: var(--gris-claro); --r-md: 0; --r-lg: 0; --nav: 77px;
+}
+html { -webkit-tap-highlight-color: color-mix(in srgb, var(--azul) 15%, transparent); }
+a, button { touch-action: manipulation; }
+
+/* ---------- Marcos de imagen ---------- */
+.marco { position: relative; overflow: hidden; background: var(--gris-claro); }
+.marco--cartel { aspect-ratio: 4 / 5; }
+.marco .foto { width: 100%; height: 100%; object-fit: cover; object-position: center top; transition: transform 420ms var(--ease-out); }
+.marco--cartel::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.06); pointer-events: none; }
+
+/* ---------- Tarjetas ---------- */
+.tarjeta { gap: 1.1rem; }
+.tarjeta__texto { display: grid; gap: 0.75rem; align-content: start; min-width: 0; }
+.tarjeta .marco { transition: transform 260ms var(--ease-out), box-shadow 260ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .tarjeta:hover .marco { transform: translateY(-2px); box-shadow: 0 1px 2px rgba(0, 31, 92, 0.08), 0 12px 28px -12px rgba(0, 31, 92, 0.35); }
+  .tarjeta:hover .marco .foto { transform: scale(1.03); }
+}
+/* Destacada: cartel grande y texto al lado */
+.tarjeta--destacada { display: grid; gap: clamp(1.25rem, 3vw, 2.5rem); }
+.tarjeta--destacada .tarjeta__titulo { font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1.1; }
+.tarjeta--destacada .tarjeta__bajada { font-size: var(--t-bajada); line-height: 1.5; }
+@media (min-width: 720px) { .tarjeta--destacada { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: end; } }
+/* Mini: miniatura y titular en fila */
+.tarjeta--mini { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 1rem; align-items: center; }
+.tarjeta--mini .tarjeta__titulo { font-size: 1.0625rem; line-height: 1.25; }
+.tarjeta--mini .meta { font-size: 0.8125rem; }
+
+.portada-revista { display: grid; gap: 2.5rem; }
+.portada-revista__lista { list-style: none; margin: 0; padding: 0; display: grid; align-content: start; border-top: 2px solid var(--azul); }
+.portada-revista__lista li { padding: 1.1rem 0; border-bottom: 1px solid var(--linea); }
+@media (min-width: 1080px) { .portada-revista { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 4rem; align-items: start; } }
+
+/* ---------- Hero ---------- */
+.portada__rejilla { align-items: center; }
+@media (min-width: 1080px) { .portada__rejilla { grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); } }
+.portada__ultima {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 0.75rem; margin: 2rem 0 0; padding-top: 1.25rem;
+  border-top: 1px solid var(--linea); font-size: var(--t-aux); color: var(--negro); max-width: 40rem;
+}
+.portada__ultima a { font-weight: 700; }
+.portada__ultima .edicion__punto { align-self: center; }
+.portada__proxima { color: var(--gris-medio); }
+.entra--4 { animation-delay: 240ms; }
+
+/* Pila de portadas: la última delante; las anteriores asoman detrás */
+.pila { position: relative; width: min(100%, 30rem); justify-self: center; aspect-ratio: 4 / 5.2; margin-top: 1rem; }
+.pila__cartel {
+  --n: 0; position: absolute; width: 78%; aspect-ratio: 4 / 5; overflow: hidden; background: var(--gris-claro);
+  left: calc(var(--n) * 11%); top: calc(var(--n) * 4%); z-index: calc(3 - var(--n));
+  box-shadow: 0 1px 2px rgba(0, 31, 92, 0.1), 0 24px 48px -20px rgba(0, 31, 92, 0.45);
+  animation: cartel 900ms var(--ease-out) both; animation-delay: calc(280ms + var(--n) * 120ms);
+  transition: transform 360ms var(--ease-out);
+}
+.pila__cartel:nth-child(2) { filter: saturate(0.85); }
+.pila__cartel:nth-child(3) { filter: saturate(0.7); }
+.pila__cartel .foto { width: 100%; height: 100%; object-fit: cover; }
+@keyframes cartel { from { opacity: 0; transform: translateY(28px) scale(0.97); } }
+@media (hover: hover) and (pointer: fine) {
+  .pila:hover .pila__cartel:nth-child(1) { transform: translateX(-10px); }
+  .pila:hover .pila__cartel:nth-child(3) { transform: translateX(10px); }
+}
+@media (max-width: 1079px) { .pila { width: min(100%, 22rem); } }
+
+/* ---------- Serie (pinned-chapters) ---------- */
+.seccion--serie .mo-pc__text { gap: 2rem; }
+.seccion--serie .mo-pc__step h3 { font-family: var(--fuente); font-weight: 800; font-size: 1.125rem; line-height: 1.25; }
+.seccion--serie .mo-pc__step h3 a { color: inherit; text-decoration: none; }
+.seccion--serie .mo-pc__step h3 a:hover { text-decoration: underline; }
+.seccion--serie .mo-pc__step p { font-size: 0.975rem; line-height: 1.55; }
+.seccion--serie .mo-pc__visual > img { object-position: center top; }
+.seccion--serie:not(.is-live) .mo-pc__step h3 { color: var(--azul); }
+.seccion--serie.is-live .mo-pc__step.is-on h3 { color: var(--azul); }
+.seccion--serie.is-live .mo-pc__visuals { aspect-ratio: 4 / 5; max-height: calc(100svh - 140px); width: auto; justify-self: end; box-shadow: 0 24px 48px -24px rgba(0, 31, 92, 0.45); }
+
+/* ---------- Lo que hay detrás (picture-develops) ---------- */
+.detras { display: grid; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+.detras__foto { margin: 0; aspect-ratio: 3 / 2; }
+.detras__foto img { width: 100%; height: 100%; object-fit: cover; }
+.detras__texto .titular { margin-bottom: 1.75rem; }
+.detras__enlace { margin-top: 2rem; }
+@media (min-width: 960px) { .detras { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } .detras__foto { aspect-ratio: 4 / 5; } }
+
+/* ---------- Muro de Instagram ---------- */
+.muro { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(0.5rem, 1.2vw, 1rem); }
+@media (min-width: 880px) { .muro { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.muro a { display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--gris-claro); }
+.muro .foto { width: 100%; height: 100%; object-fit: cover; object-position: center top; transition: transform 420ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .muro a:hover .foto { transform: scale(1.03); } }
+.muro a:focus-visible { outline-offset: 2px; }
+
+/* ---------- Página de artículo: portada junto al titular ---------- */
+.articulo__cabeza-rejilla { display: grid; gap: 2.5rem; }
+.articulo__poster { margin: 0; aspect-ratio: 4 / 5; overflow: hidden; background: var(--gris-claro); max-width: 26rem; box-shadow: 0 24px 48px -24px rgba(0, 31, 92, 0.45); }
+.articulo__poster .foto { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+@media (min-width: 1080px) { .articulo__cabeza-rejilla { grid-template-columns: minmax(0, 1fr) 24rem; gap: 4rem; align-items: center; } }
+
+/* ---------- Movimiento reducido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .pila__cartel { animation: fade 240ms ease both; }
+  .marco .foto, .muro .foto { transition: none; }
+}
+@media (min-width: 1200px) { .rejilla--4 { grid-template-columns: repeat(4, 1fr); } }
+.rejilla--4 .tarjeta__titulo { font-size: 1.1875rem; }
+.portada__ultima { display: block; }
+.portada__ultima-txt { display: block; }
+.portada__ultima .edicion__punto { display: inline-block; vertical-align: middle; margin-right: 0.35rem; }
+.portada__proxima { display: block; margin-top: 0.35rem; }
+main .seccion--serie[data-moment] .mo-pc__step h3 { font-family: var(--fuente); font-weight: 800; font-size: 1.125rem; color: var(--azul); }
+main .seccion--serie[data-moment].is-live .mo-pc__step:not(.is-on) h3 { color: var(--gris-medio); font-weight: 700; }
+main .seccion--serie[data-moment].is-live .mo-pc__step.is-on h3 { color: var(--azul); }
+/* Serie fijada: todo el escenario cabe en una pantalla (1440x900) */
+main .seccion--serie[data-moment].is-live .mo-pc__text { gap: 1.25rem; }
+main .seccion--serie[data-moment].is-live .titular--h2 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); }
+main .seccion--serie[data-moment].is-live .seccion__texto { font-size: 1rem; margin-top: 0.5rem; }
+main .seccion--serie[data-moment].is-live .antetitulo { margin-bottom: 0.75rem; }
+main .seccion--serie[data-moment].is-live .mo-pc__steps { gap: 0.25rem; }
+main .seccion--serie[data-moment].is-live .mo-pc__step { padding-block: 0.55rem; row-gap: 0; gap: 0; }
+main .seccion--serie[data-moment].is-live .mo-pc__step.is-on p { margin-top: 0.5rem; }
+main .seccion--serie[data-moment].is-live .mo-pc__visuals { aspect-ratio: 3 / 2; width: 100%; max-height: calc(100svh - 160px); justify-self: stretch; align-self: center; }
+main .seccion--serie[data-moment].is-live .mo-pc__grid { align-items: center; }
+.seccion--serie .mo-pc__steps { list-style: none; margin: 0; padding: 0; }
+.seccion--serie .mo-pc__step h3, .seccion--serie .mo-pc__step p { margin: 0; }
+.seccion--serie .mo-pc__visual { margin: 0; }
+.pila__cartel { left: calc(var(--n) * 12%); top: calc(var(--n) * 3.5%); }
+@media (max-width: 719px) { .pila { width: min(78%, 17rem); margin-top: 0; } }
