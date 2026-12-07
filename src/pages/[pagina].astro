@@ -6,6 +6,7 @@ import Base from '../layouts/Base.astro';
 import Titular from '../components/Titular.astro';
 import sitio from '../data/sitio.json';
 import Tarjeta from '../components/Tarjeta.astro';
+import Cartel from '../components/Cartel.astro';
 import { url, getArticulos } from '../lib/util';
 
 export async function getStaticPaths() {
@@ -19,6 +20,11 @@ const d = pagina.data;
 const { Content } = await render(pagina);
 const legales = ['aviso-legal', 'privacidad', 'cookies'];
 const esLegal = legales.includes(pagina.id);
+const mosaico = pagina.id === 'proyecto' ? (await getArticulos()).filter((a) => a.data.imagen).slice(0, 6) : [];
+const todosArt = pagina.id === 'proyecto' ? await getArticulos() : [];
+const totalArticulos = todosArt.length;
+const primera = todosArt.at(-1)?.data.fecha;
+const desde = primera ? new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric' }).format(primera) : '';
 const recientes = ['autor', 'proyecto'].includes(pagina.id) ? (await getArticulos()).slice(0, 3) : [];
 const jsonLd = pagina.id === 'autor'
   ? {
@@ -39,6 +45,21 @@ const jsonLd = pagina.id === 'autor'
       {d.bajada && <p class="bajada">{d.bajada}</p>}
     </div>
   </header>
+
+  {mosaico.length > 0 && (
+    <section class="contenedor mosaico-seccion" aria-label="Últimas portadas del proyecto">
+      <ul class="mosaico">
+        {mosaico.map((a) => (
+          <li>
+            <a href={url(`/articulos/${a.id}/`)} aria-label={a.data.titulo}>
+              <Cartel src={a.data.imagen!} alt="" widths={[200, 400]} sizes="(min-width: 880px) 200px, 31vw" />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="mosaico-seccion__pie">{totalArticulos} artículos publicados{desde && ` desde ${desde}`}. <a href={url('/articulos/')}>Ver el archivo completo</a></p>
+    </section>
+  )}
 
   <div class="contenedor pagina">
     <div class="pagina__rejilla">

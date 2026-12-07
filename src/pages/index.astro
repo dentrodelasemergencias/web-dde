@@ -6,6 +6,7 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Pulso from '../components/Pulso.astro';
 import Tarjeta from '../components/Tarjeta.astro';
+import Cartel from '../components/Cartel.astro';
 import BandaRedes from '../components/BandaRedes.astro';
 import Titular from '../components/Titular.astro';
 import inicio from '../data/inicio.json';
@@ -57,7 +58,7 @@ const fotoDetras = foto(inicio.proyecto.foto);
         <div class="pila" aria-hidden="true">
           {pila.map((a, i) => (
             <a class="pila__cartel" href={url(`/articulos/${a.id}/`)} tabindex="-1" style={`--n:${i}`}>
-              <Image class="foto" src={a.data.imagen!} alt="" widths={[360, 540, 720]} sizes="(min-width: 1080px) 420px, 70vw" loading="eager" fetchpriority={i === 0 ? 'high' : 'auto'} />
+              <Cartel src={a.data.imagen!} alt="" widths={[360, 540, 720]} sizes="(min-width: 1080px) 374px, 62vw" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
             </a>
           ))}
         </div>
@@ -198,7 +199,7 @@ const fotoDetras = foto(inicio.proyecto.foto);
           {muro.map((a) => (
             <li>
               <a href={a.data.instagram} rel="noopener" aria-label={`${a.data.titulo}, en Instagram`}>
-                <Image class="foto" src={a.data.imagen!} alt="" widths={[300, 480]} sizes="(min-width: 1080px) 300px, 45vw" loading="lazy" />
+                <Cartel src={a.data.imagen!} alt="" widths={[300, 480, 600]} sizes="(min-width: 1240px) 300px, (min-width: 880px) 23vw, 46vw" />
               </a>
             </li>
           ))}
