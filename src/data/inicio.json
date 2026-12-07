@@ -1,15 +1,23 @@
 {
   "portada": {
     "antetitulo": "Divulgación especializada en emergencias",
-    "titular": ["Más allá", "de lo"],
+    "titular": [
+      "Más allá",
+      "de lo"
+    ],
     "clave": "visible",
     "bajada": "Cómo se organizan, coordinan y funcionan realmente los servicios de emergencias: dispositivos, comunicaciones, planificación y tecnología.",
     "foto": "",
-    "alt": ""
+    "alt": "",
+    "pila": [
+      "urda-catastrofe-ferroviaria",
+      "decidir-bajo-presion"
+    ],
+    "_pila": "Detrás de la última edición se ven estas dos portadas (nombre del archivo del artículo, sin .md). Si se deja vacío, salen las anteriores."
   },
   "ultimos": {
-    "titulo": "Últimos",
-    "clave": "artículos",
+    "titulo": "Últimas",
+    "clave": "ediciones",
     "vacio": "Los primeros artículos se publicarán aquí."
   },
   "pilares": {
@@ -34,21 +42,39 @@
       "No es un medio de actualidad rápida.",
       "No es una galería de fotos de vehículos.",
       "No es una cuenta de frases motivacionales."
-    ]
+    ],
+    "foto": "DDE_IG_procesion.jpg",
+    "alt": "Procesión de Semana Santa con público en la calle y un agente con chaleco reflectante"
   },
   "serie": {
     "nombre": "Semana Santa y emergencias",
     "clave": "Semana Santa",
     "antetitulo": "Serie destacada",
-    "texto": "Siete entregas para entender todo lo que hay detrás de un dispositivo especial de Semana Santa: sanidad, seguridad, coordinación, autoprotección y comunicaciones."
+    "texto": "Siete entregas para entender lo que hay detrás de un dispositivo especial de Semana Santa. Cuatro de ellas, paso a paso:",
+    "capitulos": [
+      "dispositivos-sanitarios-y-aforos-elevados",
+      "coordinacion-entre-servicios-y-mandos",
+      "dispositivos-de-seguridad",
+      "comunicaciones-operativas"
+    ]
   },
   "autor": {
     "titulo": "Quién",
     "clave": "escribe"
   },
   "banda": {
-    "titulo": "Sigue el proyecto",
-    "titulo2": "en LinkedIn",
-    "texto": "Cada quince días, un nuevo artículo en la newsletter «Dentro de las Emergencias». Suscríbete en LinkedIn para no perderte ninguno."
+    "titulo": "Un artículo nuevo",
+    "clave": "cada domingo",
+    "texto": "La newsletter «Dentro de las Emergencias» se publica en LinkedIn. Cada tema se adapta después a Instagram en formato carrusel.",
+    "ultimas": "Últimas ediciones",
+    "instagram": "En Instagram, cada tema explicado en carrusel."
+  },
+  "newsletter": {
+    "cadencia": "Los domingos, 20:30"
+  },
+  "instagram": {
+    "titulo": "También en",
+    "clave": "Instagram",
+    "texto": "Cada artículo tiene su portada y su carrusel. Estas son las últimas publicaciones."
   }
 }
