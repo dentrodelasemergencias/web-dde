@@ -1,9 +1,9 @@
 ---
 // Tarjeta de artículo: la portada publicada en Instagram (formato cartel 4:5), pilar, titular, bajada y fecha.
 // Si el artículo aún no tiene imagen, se muestra una cubierta generativa con el motivo del pilar.
-import { Image } from 'astro:assets';
 import Pendiente from './Pendiente.astro';
 import Cubierta from './Cubierta.astro';
+import Cartel from './Cartel.astro';
 import { url, getPilar, fechaLarga, type Articulo } from '../lib/util';
 
 interface Props { articulo: Articulo; nivel?: 2 | 3; bajada?: boolean; tamano?: 'normal' | 'destacada' | 'mini'; eager?: boolean }
@@ -17,7 +17,7 @@ const sizes = tamano === 'destacada' ? '(min-width: 1080px) 520px, 90vw' : taman
 <article class:list={['tarjeta', `tarjeta--${tamano}`]}>
   <div class:list={['marco', d.imagen ? 'marco--cartel' : 'marco-16x9']} style={d.imagen ? `view-transition-name: p-${articulo.id}` : undefined}>
     {d.imagen
-      ? <Image class="foto" src={d.imagen} alt={d.alt ?? ''} widths={anchos} sizes={sizes} loading={eager ? 'eager' : 'lazy'} />
+      ? <Cartel src={d.imagen} alt={d.alt ?? ''} widths={anchos} sizes={sizes} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} />
       : <Cubierta pilar={d.pilar} semilla={articulo.id} serie={d.serie} />}
   </div>
   <div class="tarjeta__texto">

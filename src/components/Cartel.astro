@@ -1,0 +1,26 @@
+---
+// Portada de Instagram dentro de un marco vertical (4:5).
+// Las portadas verticales o cuadradas llenan el marco. Las horizontales (las de Semana Santa)
+// se muestran completas, centradas sobre una versión desenfocada de sí mismas, para no cortar el titular.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  widths: number[];
+  sizes: string;
+  loading?: 'eager' | 'lazy';
+  fetchpriority?: 'high' | 'auto';
+}
+const { src, alt, widths, sizes, loading = 'lazy', fetchpriority = 'auto' } = Astro.props;
+const horizontal = src.width > src.height * 1.05;
+---
+{horizontal
+  ? (
+    <Fragment>
+      <Image class="cartel__fondo" src={src} alt="" widths={[160]} sizes="160px" loading={loading} aria-hidden="true" />
+      <Image class="foto cartel__completa" src={src} alt={alt} widths={widths} sizes={sizes} loading={loading} fetchpriority={fetchpriority} />
+    </Fragment>
+  )
+  : <Image class="foto" src={src} alt={alt} widths={widths} sizes={sizes} loading={loading} fetchpriority={fetchpriority} />}
