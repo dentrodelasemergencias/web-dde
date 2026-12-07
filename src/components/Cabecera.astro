@@ -1,5 +1,6 @@
 ---
 import { url } from '../lib/util';
+import sitio from '../data/sitio.json';
 
 const ruta = Astro.url.pathname;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -34,6 +35,7 @@ const actual = (href: string) => {
           <li><a href={url(e.href)} aria-current={actual(e.href) ? 'page' : undefined}>{e.texto}</a></li>
         ))}
         <li><a class="boton boton--acento" href={url('/#newsletter')}>Newsletter</a></li>
+        {sitio.panel && <li><a class="boton boton--secundario" href={sitio.panel} rel="nofollow">Panel<span class="nav__largo"> operativo</span></a></li>}
       </ul>
     </nav>
   </div>
