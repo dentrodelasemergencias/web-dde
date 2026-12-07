@@ -28,6 +28,6 @@ Su enfoque se centra en integrar operativa, gestión y tecnología para consegui
 
 ## Dónde seguirle
 
-- [Newsletter «Dentro de las Emergencias» en LinkedIn](https://www.linkedin.com/newsletters/dentro-de-las-emergencias-7439713029535047680/), con un artículo nuevo cada quince días
+- [Newsletter «Dentro de las Emergencias» en LinkedIn](https://www.linkedin.com/newsletters/dentro-de-las-emergencias-7439713029535047680/), con un artículo nuevo los domingos
 - [Perfil de LinkedIn](https://es.linkedin.com/in/marcos-santiago-ramos-1b31aa262)
 - [Instagram del proyecto](https://www.instagram.com/dentrodelasemergencias/)
