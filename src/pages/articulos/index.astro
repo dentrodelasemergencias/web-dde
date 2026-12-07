@@ -32,7 +32,7 @@ const articulos = await getArticulos();
         {articulos.length === 1 ? '1 artículo' : `${articulos.length} artículos`}
       </p>
       {articulos.length > 0 && (
-        <ul class="rejilla rejilla--3">
+        <ul class="rejilla rejilla--3 rejilla--4">
           {articulos.map((a) => <li data-pilar={a.data.pilar} data-texto={`${a.data.titulo} ${a.data.bajada} ${a.data.clave ?? ''}`}><Tarjeta articulo={a} nivel={2} /></li>)}
         </ul>
       )}

@@ -5,7 +5,6 @@ import Base from '../../layouts/Base.astro';
 import Titular from '../../components/Titular.astro';
 import Tarjeta from '../../components/Tarjeta.astro';
 import Pendiente from '../../components/Pendiente.astro';
-import Cubierta from '../../components/Cubierta.astro';
 import sitio from '../../data/sitio.json';
 import { getArticulos, getPilar, fechaLarga, minutosLectura, url, esFicha, type Articulo } from '../../lib/util';
 
@@ -52,29 +51,28 @@ const jsonLd = {
   {!ficha && <div class="progreso" aria-hidden="true"><span id="progreso-barra"></span></div>}
   <article id="articulo">
     <header class="articulo__cabeza">
-      <div class="contenedor">
-        <p class="antetitulo"><a href={url(`/pilares/${pilar.id}/`)} style="color:inherit;text-decoration:none">Pilar {pilar.numero} · {pilar.nombre}</a></p>
-        <Titular texto={d.titulo} clave={d.clave} nivel={1} />
-        <p class="bajada">{d.bajada}</p>
-        <div class="articulo__meta">
-          <span>Por <a href={url('/autor/')}><strong>{sitio.autor}</strong></a></span>
-          {d.fecha ? <time datetime={d.fecha.toISOString()}>{fechaLarga(d.fecha)}</time> : <span><Pendiente texto="fecha" /></span>}
-          {ficha ? <span>Newsletter en LinkedIn</span> : <span>{minutos} min de lectura</span>}
-          {d.borrador && <span class="borrador">Borrador</span>}
+      <div class:list={['contenedor', { 'articulo__cabeza-rejilla': d.imagen }]}>
+        <div>
+          <p class="antetitulo"><a href={url(`/pilares/${pilar.id}/`)} style="color:inherit;text-decoration:none">Pilar {pilar.numero} · {pilar.nombre}</a></p>
+          <Titular texto={d.titulo} clave={d.clave} nivel={1} vt={`t-${articulo.id}`} />
+          <p class="bajada">{d.bajada}</p>
+          <div class="articulo__meta">
+            <span>Por <a href={url('/autor/')}><strong>{sitio.autor}</strong></a></span>
+            {d.fecha ? <time datetime={d.fecha.toISOString()}>{fechaLarga(d.fecha)}</time> : <span><Pendiente texto="fecha" /></span>}
+            {ficha ? <span>Newsletter en LinkedIn</span> : <span>{minutos} min de lectura</span>}
+            {d.instagram && <a href={d.instagram} rel="noopener">Ver en Instagram</a>}
+            {d.borrador && <span class="borrador">Borrador</span>}
+          </div>
         </div>
+        {d.imagen && (
+          <figure class="articulo__poster" style={`view-transition-name: p-${articulo.id}`}>
+            <Image class="foto" src={d.imagen} alt={d.alt ?? ''} widths={[400, 720, 1080]} sizes="(min-width: 1080px) 400px, 90vw" loading="eager" fetchpriority="high" />
+          </figure>
+        )}
       </div>
     </header>
 
     <div class="contenedor">
-      {d.imagen && (
-        <figure class="articulo__imagen">
-          <div class="marco-16x9">
-            <Image class="foto" src={d.imagen} alt={d.alt ?? ''} widths={[800, 1280, 1600]} sizes="(min-width: 1300px) 1240px, 100vw" loading="eager" />
-          </div>
-        </figure>
-      )}
-      {!d.imagen && <div class="articulo__cubierta"><Cubierta articulo={articulo} ancha /></div>}
-
       <div class:list={['articulo__cuerpo', { 'articulo__cuerpo--solo': indice.length < 3 && serie.length < 2 }]}>
         <div class="articulo__lateral">
           {indice.length >= 3 && (
@@ -126,7 +124,7 @@ const jsonLd = {
           </div>
 
           <aside class="cierre-articulo sobre-azul" aria-label="Seguir el proyecto">
-            <p>Si te interesa este enfoque, suscríbete a la newsletter en LinkedIn: cada quince días, un nuevo artículo.</p>
+            <p>Si te interesa este enfoque, suscríbete a la newsletter en LinkedIn: un artículo nuevo cada domingo.</p>
             <div class="banda__acciones" style="margin:0">
               {sitio.redes.newsletter
                 ? <a class="boton boton--acento" href={sitio.redes.newsletter} rel="noopener">Suscribirse a la newsletter <span class="flecha" aria-hidden="true">↗</span></a>
