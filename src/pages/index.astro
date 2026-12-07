@@ -1,7 +1,6 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import FotoPendiente from '../components/FotoPendiente.astro';
 import Tarjeta from '../components/Tarjeta.astro';
 import BandaRedes from '../components/BandaRedes.astro';
 import Titular from '../components/Titular.astro';
@@ -10,7 +9,8 @@ import sitio from '../data/sitio.json';
 import { getArticulos, pilares, url, foto, fechaLarga } from '../lib/util';
 
 const todos = await getArticulos();
-const ultimos = todos.slice(0, 3);
+const [ultimo, ...resto] = todos;
+const ultimos = resto.slice(0, 3);
 const serie = todos
   .filter((a) => a.data.serie === inicio.serie.nombre)
   .sort((x, y) => (x.data.fecha?.getTime() ?? 0) - (y.data.fecha?.getTime() ?? 0));
@@ -18,44 +18,77 @@ const cuenta = (id: string) => todos.filter((a) => a.data.pilar === id).length;
 const af = sitio.autorFicha;
 const p = inicio.portada;
 const fotoPortada = foto(p.foto);
+const m = inicio.manifiesto;
+const palabras = m.texto.split(' ');
 ---
 <Base>
-  <section class="portada" aria-labelledby="titular-portada">
-    <div class="portada__foto">
-      {fotoPortada
-        ? <Image class="foto" src={fotoPortada} alt={p.alt} widths={[768, 1280, 1920]} sizes="100vw" loading="eager" fetchpriority="high" />
-        : <FotoPendiente etiqueta="Fotografía de portada pendiente" />}
-    </div>
-    <div class="contenedor portada__contenido">
-      <p class="antetitulo entra">{p.antetitulo}</p>
-      <h1 class="titular titular--hero entra entra--2" id="titular-portada">
-        {p.titular.map((linea) => <Fragment>{`${linea} `}<br /></Fragment>)}<span class="clave">{p.clave}</span>
-      </h1>
-      <p class="bajada entra entra--3">{p.bajada}</p>
-      <div class="portada__acciones entra entra--3">
-        <a class="boton" href={url('/articulos/')}>Leer los artículos <span class="flecha" aria-hidden="true">→</span></a>
-        <a class="boton boton--secundario" href={url('/proyecto/')}>Qué es DDE</a>
+  <!-- Portada: titular de marca + el último artículo como pieza visual (sin foto inventada) -->
+  <section class:list={['portada', { 'portada--foto': fotoPortada }]} aria-labelledby="titular-portada">
+    {fotoPortada && (
+      <div class="portada__foto">
+        <Image class="foto" src={fotoPortada} alt={p.alt} widths={[768, 1280, 1920]} sizes="100vw" loading="eager" fetchpriority="high" />
       </div>
+    )}
+    <div class="contenedor portada__rejilla">
+      <div class="portada__texto">
+        <p class="antetitulo entra">{p.antetitulo}</p>
+        <h1 class="titular titular--hero entra entra--2" id="titular-portada">
+          {p.titular.map((linea) => <Fragment>{`${linea} `}<br /></Fragment>)}<span class="clave">{p.clave}</span>
+        </h1>
+        <p class="bajada entra entra--3">{p.bajada}</p>
+        <div class="portada__acciones entra entra--3">
+          <a class="boton" href={url('/articulos/')}>Leer los artículos <span class="flecha" aria-hidden="true">→</span></a>
+          <a class="boton boton--secundario" href={url('/proyecto/')}>Qué es DDE</a>
+        </div>
+        <ul class="portada__datos entra entra--4" aria-label="El proyecto en cifras">
+          <li><strong>{todos.length}</strong> artículos publicados</li>
+          <li><strong>{String(pilares.length).padStart(2, '0')}</strong> pilares editoriales</li>
+          <li><strong>Quincenal</strong> newsletter en LinkedIn</li>
+        </ul>
+      </div>
+      {ultimo && (
+        <div class="portada__destacado entra entra--3">
+          <p class="portada__etiqueta"><span class="punto" aria-hidden="true"></span>Último artículo</p>
+          <Tarjeta articulo={ultimo} nivel={2} />
+        </div>
+      )}
     </div>
   </section>
 
-  <section class="seccion" aria-labelledby="t-ultimos">
-    <div class="contenedor">
-      <div class="seccion__cabeza">
-        <div>
-          <span class="divisor" aria-hidden="true"></span>
-          <h2 class="titular titular--h2" id="t-ultimos">{inicio.ultimos.titulo} <span class="clave">{inicio.ultimos.clave}</span></h2>
+  {ultimos.length > 0 && (
+    <section class="seccion seccion--gris" aria-labelledby="t-ultimos">
+      <div class="contenedor">
+        <div class="seccion__cabeza">
+          <div>
+            <span class="divisor" aria-hidden="true"></span>
+            <h2 class="titular titular--h2" id="t-ultimos">{inicio.ultimos.titulo} <span class="clave">{inicio.ultimos.clave}</span></h2>
+          </div>
+          <a class="enlace-flecha" href={url('/articulos/')}>Ver los {todos.length} artículos <span class="flecha" aria-hidden="true">→</span></a>
         </div>
-        <a class="enlace-flecha" href={url('/articulos/')}>Ver todos <span class="flecha" aria-hidden="true">→</span></a>
+        <ul class="rejilla rejilla--3">{ultimos.map((a) => <li><Tarjeta articulo={a} /></li>)}</ul>
       </div>
-      {ultimos.length
-        ? <ul class="rejilla rejilla--3">{ultimos.map((a) => <li><Tarjeta articulo={a} /></li>)}</ul>
-        : <div class="vacio"><p>{inicio.ultimos.vacio}</p></div>}
+    </section>
+  )}
+
+  <!-- Momento tipográfico: la declaración del proyecto se va «leyendo» al desplazarse -->
+  <section class="seccion manifiesto" id="proyecto" aria-labelledby="t-proyecto">
+    <div class="contenedor">
+      <h2 class="antetitulo" id="t-proyecto">{m.antetitulo}</h2>
+      <p class="manifiesto__texto" data-lectura>
+        {palabras.map((w, i) => <Fragment><span class="manifiesto__palabra">{w}</span>{i < palabras.length - 1 ? ' ' : ''}</Fragment>)}
+      </p>
+      <div class="manifiesto__pie">
+        <p>{inicio.proyecto.parrafos[2]}</p>
+        <ul class="proyecto__lista">
+          {inicio.proyecto.noEs.map((t) => <li>{t}</li>)}
+        </ul>
+      </div>
+      <p class="manifiesto__accion"><a class="enlace-flecha" href={url('/proyecto/')}>Conocer el proyecto <span class="flecha" aria-hidden="true">→</span></a></p>
     </div>
   </section>
 
   {serie.length > 1 && (
-    <section class="seccion seccion--serie" aria-labelledby="t-serie-destacada">
+    <section class="seccion seccion--gris" aria-labelledby="t-serie-destacada">
       <div class="contenedor">
         <div class="seccion__cabeza">
           <div>
@@ -79,17 +112,18 @@ const fotoPortada = foto(p.foto);
     </section>
   )}
 
-  <section class="seccion seccion--gris" id="pilares" aria-labelledby="t-pilares">
+  <section class="seccion" id="pilares" aria-labelledby="t-pilares">
     <div class="contenedor">
       <div class="seccion__cabeza">
         <div>
           <span class="divisor" aria-hidden="true"></span>
           <h2 class="titular titular--h2" id="t-pilares">{inicio.pilares.titulo} <span class="clave">{inicio.pilares.clave}</span>{' '}<br />{inicio.pilares.titulo2}</h2>
         </div>
+        <a class="enlace-flecha" href={url('/pilares/')}>Ver los pilares <span class="flecha" aria-hidden="true">→</span></a>
       </div>
       <ol class="pilares">
         {pilares.map((pl) => (
-          <li class="pilar">
+          <li class="pilar" data-tono={pl.id}>
             <a href={url(`/pilares/${pl.id}/`)}>
               <span class="pilar__num" aria-hidden="true">{pl.numero}</span>
               <span class="pilar__nombre">{pl.nombre}<span class="pilar__cuenta">{cuenta(pl.id) === 1 ? '1 artículo' : `${cuenta(pl.id)} artículos`}</span></span>
@@ -99,22 +133,6 @@ const fotoPortada = foto(p.foto);
           </li>
         ))}
       </ol>
-    </div>
-  </section>
-
-  <section class="seccion" id="proyecto" aria-labelledby="t-proyecto">
-    <div class="contenedor proyecto">
-      <div>
-        <span class="divisor" aria-hidden="true"></span>
-        <h2 class="titular titular--h2" id="t-proyecto">{inicio.proyecto.titulo} <span class="clave">{inicio.proyecto.clave}</span> {inicio.proyecto.titulo2}</h2>
-      </div>
-      <div class="proyecto__texto">
-        {inicio.proyecto.parrafos.map((t) => <p set:html={t} />)}
-        <ul class="proyecto__lista">
-          {inicio.proyecto.noEs.map((t) => <li>{t}</li>)}
-        </ul>
-        <p style="margin-top:2rem"><a class="enlace-flecha" href={url('/proyecto/')}>Conocer el proyecto <span class="flecha" aria-hidden="true">→</span></a></p>
-      </div>
     </div>
   </section>
 
@@ -138,3 +156,27 @@ const fotoPortada = foto(p.foto);
 
   <BandaRedes />
 </Base>
+
+<script>
+  // Momento del manifiesto: las palabras pasan de gris a azul según se avanza por la sección.
+  // Con movimiento reducido, el texto aparece completo desde el principio.
+  const texto = document.querySelector<HTMLElement>('[data-lectura]');
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (texto && !reducido) {
+    const palabras = [...texto.querySelectorAll<HTMLElement>('.manifiesto__palabra')];
+    texto.classList.add('manifiesto__texto--vivo');
+    let pendiente = false;
+    const pintar = () => {
+      pendiente = false;
+      const r = texto.getBoundingClientRect();
+      const vh = window.innerHeight;
+      // 0 cuando el texto asoma por abajo, 1 cuando su final llega al 40 % superior de la pantalla
+      const p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.45)));
+      const n = Math.round(p * palabras.length);
+      palabras.forEach((w, i) => w.classList.toggle('leida', i < n));
+    };
+    addEventListener('scroll', () => { if (!pendiente) { pendiente = true; requestAnimationFrame(pintar); } }, { passive: true });
+    addEventListener('resize', pintar);
+    pintar();
+  }
+</script>

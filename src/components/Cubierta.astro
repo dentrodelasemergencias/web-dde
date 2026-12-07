@@ -1,0 +1,18 @@
+---
+// Portada tipográfica de un artículo sin foto: la palabra clave del titular, en grande,
+// sobre el color de su pilar. Es decorativa (el titular real va aparte), por eso aria-hidden.
+import { getPilar, type Articulo } from '../lib/util';
+
+interface Props { articulo: Articulo; ancha?: boolean }
+const { articulo, ancha = false } = Astro.props;
+const d = articulo.data;
+const pilar = getPilar(d.pilar);
+const palabra = d.clave ?? pilar.corto;
+---
+<div class:list={['cubierta', { 'cubierta--ancha': ancha }]} data-tono={pilar.id} aria-hidden="true">
+  <span class="cubierta__cabeza">
+    <span class="cubierta__pilar">{pilar.numero} · {pilar.corto}</span>
+    {d.serie && <span class="cubierta__serie">Serie</span>}
+  </span>
+  <span class="cubierta__palabra" style={`--n:${Math.max(6, ...palabra.split(/\s+/).map((w) => w.length))}`}>{palabra}</span>
+</div>

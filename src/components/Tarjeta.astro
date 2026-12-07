@@ -3,6 +3,7 @@
 // Si el artículo no tiene foto, se muestra una portada tipográfica con el número del pilar.
 import { Image } from 'astro:assets';
 import Pendiente from './Pendiente.astro';
+import Cubierta from './Cubierta.astro';
 import { url, getPilar, fechaLarga, type Articulo } from '../lib/util';
 
 interface Props { articulo: Articulo; nivel?: 2 | 3; bajada?: boolean }
@@ -15,13 +16,7 @@ const H = `h${nivel}` as 'h2' | 'h3';
   <div class="marco-16x9">
     {d.imagen
       ? <Image class="foto" src={d.imagen} alt={d.alt ?? ''} widths={[480, 800, 1200]} sizes="(min-width: 1080px) 380px, (min-width: 720px) 45vw, 100vw" loading="lazy" />
-      : (
-        <div class="cubierta" data-tono={pilar.id} aria-hidden="true">
-          <span class="cubierta__num">{pilar.numero}</span>
-          <span class="cubierta__pilar">{pilar.corto}</span>
-          {d.serie && <span class="cubierta__serie">Serie · {d.serie}</span>}
-        </div>
-      )}
+      : <Cubierta articulo={articulo} />}
   </div>
   <span class="etiqueta">{pilar.nombre}{d.borrador && <span class="borrador">Borrador</span>}</span>
   <H class="tarjeta__titulo"><a href={url(`/articulos/${articulo.id}/`)}>{d.titulo}</a></H>

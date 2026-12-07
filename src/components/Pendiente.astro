@@ -1,6 +1,9 @@
 ---
-// Marcador visible de información que falta. Nunca se rellena con texto inventado.
+// Marcador de información que falta. Nunca se rellena con texto inventado.
+// Se ve en tu ordenador (npm run dev) para saber qué falta; en la web publicada no se muestra.
+// La lista completa está en PENDIENTES.md.
 interface Props { texto: string }
 const { texto } = Astro.props;
+const ver = import.meta.env.DEV;
 ---
-<span class="pendiente">[PENDIENTE: {texto}]</span>
+{ver && <span class="pendiente">[PENDIENTE: {texto}]</span>}

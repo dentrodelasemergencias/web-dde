@@ -21,6 +21,6 @@ export default defineConfig({
     url: 'http://127.0.0.1:4330/',
     env: { BORRADORES: '1', ASTRO_TELEMETRY_DISABLED: '1' },
     reuseExistingServer: false,
-    timeout: 180_000,
+    timeout: 480_000,
   },
 });

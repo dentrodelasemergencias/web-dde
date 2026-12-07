@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import Titular from '../../components/Titular.astro';
 import Tarjeta from '../../components/Tarjeta.astro';
 import Pendiente from '../../components/Pendiente.astro';
+import Cubierta from '../../components/Cubierta.astro';
 import sitio from '../../data/sitio.json';
 import { getArticulos, getPilar, fechaLarga, minutosLectura, url, esFicha, type Articulo } from '../../lib/util';
 
@@ -72,6 +73,7 @@ const jsonLd = {
           </div>
         </figure>
       )}
+      {!d.imagen && <div class="articulo__cubierta"><Cubierta articulo={articulo} ancha /></div>}
 
       <div class:list={['articulo__cuerpo', { 'articulo__cuerpo--solo': indice.length < 3 && serie.length < 2 }]}>
         <div class="articulo__lateral">

@@ -37,11 +37,13 @@ const redes = [
       </nav>
       <div>
         <h2>Contacto</h2>
-        <p style="margin:0">
+        <ul>
           {sitio.contacto.correo
-            ? <a href={`mailto:${sitio.contacto.correo}`}>{sitio.contacto.correo}</a>
-            : <Pendiente texto="correo de contacto" />}
-        </p>
+            ? <li><a href={`mailto:${sitio.contacto.correo}`}>{sitio.contacto.correo}</a></li>
+            : <li><Pendiente texto="correo de contacto" /></li>}
+          <li><a href={url('/contacto/')}>Escribir al proyecto</a></li>
+          {sitio.redes.newsletter && <li><a href={sitio.redes.newsletter} rel="noopener">Suscribirse a la newsletter</a></li>}
+        </ul>
       </div>
     </div>
     <div class="pie__legal">

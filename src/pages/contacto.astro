@@ -12,15 +12,17 @@ const r = sitio.redes;
     <div class="contenedor">
       <p class="antetitulo">Contacto</p>
       <h1 class="titular titular--h1">Contacto con el <span class="clave">proyecto</span></h1>
-      <p class="bajada">Puedes escribir por correo o a través de las redes del proyecto.</p>
+      <p class="bajada">{sitio.contacto.correo ? 'Puedes escribir por correo o a través de las redes del proyecto.' : 'Puedes escribir a través de LinkedIn o de Instagram, por mensaje directo.'}</p>
     </div>
   </header>
   <div class="contenedor pagina">
     <ul class="contacto-lista">
-      <li>
-        <span>Correo</span>
-        {sitio.contacto.correo ? <a href={`mailto:${sitio.contacto.correo}`}>{sitio.contacto.correo}</a> : <Pendiente texto="correo de contacto" />}
-      </li>
+      {(sitio.contacto.correo || import.meta.env.DEV) && (
+        <li>
+          <span>Correo</span>
+          {sitio.contacto.correo ? <a href={`mailto:${sitio.contacto.correo}`}>{sitio.contacto.correo}</a> : <Pendiente texto="correo de contacto" />}
+        </li>
+      )}
       <li><span>LinkedIn</span><a href={r.linkedin} rel="noopener">Marcos Santiago Ramos ↗</a></li>
       <li><span>Instagram</span><a href={r.instagram} rel="noopener">@DentroDeLasEmergencias ↗</a></li>
       <li>

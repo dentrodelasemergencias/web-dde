@@ -17,6 +17,10 @@
     "clave": "pilares",
     "titulo2": "editoriales"
   },
+  "manifiesto": {
+    "antetitulo": "Qué es Dentro de las Emergencias",
+    "texto": "Un proyecto independiente que explica el mundo de las emergencias con un enfoque técnico, profesional y accesible. No se queda en la intervención visible: mira lo que la hace posible."
+  },
   "proyecto": {
     "titulo": "Lo que hay",
     "clave": "detrás",

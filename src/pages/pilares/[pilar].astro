@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Tarjeta from '../../components/Tarjeta.astro';
-import { getArticulos, pilares, type Pilar } from '../../lib/util';
+import { getArticulos, pilares, url, type Pilar } from '../../lib/util';
 
 export async function getStaticPaths() {
   return pilares.map((pilar) => ({ params: { pilar: pilar.id }, props: { pilar } }));
@@ -10,21 +10,35 @@ export async function getStaticPaths() {
 interface Props { pilar: Pilar }
 const { pilar } = Astro.props;
 const articulos = (await getArticulos()).filter((a) => a.data.pilar === pilar.id);
+const oscuro = ['sistema', 'comunicaciones'].includes(pilar.id);
+const i = pilares.findIndex((x) => x.id === pilar.id);
+const anterior = pilares[i - 1];
+const siguiente = pilares[i + 1];
 ---
 <Base titulo={pilar.nombre} descripcion={pilar.descripcion}>
-  <header class="cabecera-pagina seccion--gris">
-    <div class="contenedor">
-      <p class="antetitulo">Pilar editorial</p>
-      <span class="pilar-cabeza__num" aria-hidden="true">{pilar.numero}</span>
-      <h1 class="titular titular--h1">{pilar.nombre}</h1>
-      <p class="bajada">{pilar.descripcion}</p>
-      <h2 class="visualmente-oculto">Temas</h2>
-      <ul class="temas" style="margin-top:2rem">
-        {pilar.temas.map((t) => <li>{t}</li>)}
-      </ul>
-      <p class="pilar-objetivo">{pilar.objetivo}</p>
+  <header class:list={['cabecera-pilar', { 'sobre-azul': oscuro }]} data-tono={pilar.id}>
+    <div class="contenedor cabecera-pilar__rejilla">
+      <div>
+        <p class="antetitulo entra">Pilar editorial {pilar.numero} de {String(pilares.length).padStart(2, '0')}</p>
+        <h1 class="titular titular--h1 entra entra--2">{pilar.nombre}</h1>
+        <p class="bajada entra entra--3">{pilar.descripcion}</p>
+        <p class="cabecera-pilar__cuenta entra entra--3"><strong>{articulos.length}</strong> {articulos.length === 1 ? 'artículo' : 'artículos'} en este pilar</p>
+      </div>
+      <span class="cabecera-pilar__num" aria-hidden="true">{pilar.numero}</span>
     </div>
   </header>
+
+  <section class="seccion seccion--compacta" aria-labelledby="t-temas">
+    <div class="contenedor pilar-temas">
+      <div>
+        <h2 class="antetitulo" id="t-temas">Qué trata</h2>
+        <ul class="temas">
+          {pilar.temas.map((t) => <li>{t}</li>)}
+        </ul>
+      </div>
+      <p class="pilar-objetivo">{pilar.objetivo}</p>
+    </div>
+  </section>
   <section class="seccion" aria-labelledby="t-articulos">
     <div class="contenedor">
       <div class="seccion__cabeza">
@@ -36,6 +50,12 @@ const articulos = (await getArticulos()).filter((a) => a.data.pilar === pilar.id
       {articulos.length
         ? <ul class="rejilla rejilla--3">{articulos.map((a) => <li><Tarjeta articulo={a} /></li>)}</ul>
         : <div class="vacio"><p>Todavía no hay artículos publicados en este pilar.</p></div>}
+      <nav class="pilar-nav" aria-label="Otros pilares">
+        {anterior
+          ? <a href={url(`/pilares/${anterior.id}/`)} class="pilar-nav__enlace"><span class="pilar-nav__dir">← Pilar {anterior.numero}</span><span class="pilar-nav__nombre">{anterior.nombre}</span></a>
+          : <span></span>}
+        {siguiente && <a href={url(`/pilares/${siguiente.id}/`)} class="pilar-nav__enlace pilar-nav__enlace--sig"><span class="pilar-nav__dir">Pilar {siguiente.numero} →</span><span class="pilar-nav__nombre">{siguiente.nombre}</span></a>}
+      </nav>
     </div>
   </section>
 </Base>

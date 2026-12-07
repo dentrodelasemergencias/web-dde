@@ -5,7 +5,8 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Titular from '../components/Titular.astro';
 import sitio from '../data/sitio.json';
-import { url } from '../lib/util';
+import Tarjeta from '../components/Tarjeta.astro';
+import { url, getArticulos } from '../lib/util';
 
 export async function getStaticPaths() {
   const paginas = await getCollection('paginas');
@@ -18,6 +19,7 @@ const d = pagina.data;
 const { Content } = await render(pagina);
 const legales = ['aviso-legal', 'privacidad', 'cookies'];
 const esLegal = legales.includes(pagina.id);
+const recientes = ['autor', 'proyecto'].includes(pagina.id) ? (await getArticulos()).slice(0, 3) : [];
 const jsonLd = pagina.id === 'autor'
   ? {
       '@context': 'https://schema.org',
@@ -77,4 +79,19 @@ const jsonLd = pagina.id === 'autor'
       </div>
     </div>
   </div>
+
+  {recientes.length > 0 && (
+    <section class="seccion seccion--gris" aria-labelledby="t-recientes">
+      <div class="contenedor">
+        <div class="seccion__cabeza">
+          <div>
+            <span class="divisor" aria-hidden="true"></span>
+            <h2 class="titular titular--h2" id="t-recientes">Últimos <span class="clave">artículos</span></h2>
+          </div>
+          <a class="enlace-flecha" href={url('/articulos/')}>Ver todos <span class="flecha" aria-hidden="true">→</span></a>
+        </div>
+        <ul class="rejilla rejilla--3">{recientes.map((a) => <li><Tarjeta articulo={a} /></li>)}</ul>
+      </div>
+    </section>
+  )}
 </Base>
