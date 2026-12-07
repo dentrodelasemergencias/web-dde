@@ -20,6 +20,8 @@ const articulos = defineCollection({
       alt: z.string().optional(),
       // Enlace al artículo en la newsletter de LinkedIn
       original: z.string().url().optional(),
+      // Publicación de Instagram de la que sale la imagen
+      instagram: z.string().url().optional(),
       // Nombre de la serie, si el artículo forma parte de una (p. ej. «Semana Santa y emergencias»)
       serie: z.string().optional(),
       borrador: z.boolean().default(false),
